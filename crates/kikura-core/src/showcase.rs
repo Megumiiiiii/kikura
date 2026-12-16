@@ -5,10 +5,15 @@ use crate::rag::RagReport;
 use crate::token::estimate_tokens;
 use serde_json::{json, Value};
 
-fn cite_json(c: &Citation, titles: &std::collections::HashMap<String, String>) -> Value {
+fn cite_json(
+    c: &Citation,
+    titles: &std::collections::HashMap<String, String>,
+    dates: &std::collections::HashMap<String, String>,
+) -> Value {
     json!({
         "episode_id": c.episode_id,
         "episode_title": titles.get(&c.episode_id).cloned().unwrap_or_default(),
+        "episode_date": dates.get(&c.episode_id).cloned().unwrap_or_default(),
         "quote": c.quote,
         "t": c.t,
         "verified": c.verified,
@@ -20,6 +25,11 @@ fn cite_json(c: &Citation, titles: &std::collections::HashMap<String, String>) -
 pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&RagReport>) -> Value {
     let titles: std::collections::HashMap<String, String> =
         archive.episodes.iter().map(|e| (e.id.clone(), e.title.clone())).collect();
+    let ep_dates: std::collections::HashMap<String, String> = archive
+        .episodes
+        .iter()
+        .filter_map(|e| e.published.clone().map(|d| (e.id.clone(), d)))
+        .collect();
 
     let total_secs: f64 = archive.episodes.iter().filter_map(|e| e.duration_s).sum();
     let tokens: usize = archive.episodes.iter().map(|e| estimate_tokens(&e.text())).sum();
@@ -41,8 +51,8 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
                 "person": m.person,
                 "topic": m.topic,
                 "summary": m.summary,
-                "before": cite_json(&m.before, &titles),
-                "after": cite_json(&m.after, &titles),
+                "before": cite_json(&m.before, &titles, &ep_dates),
+                "after": cite_json(&m.after, &titles, &ep_dates),
             })
         })
         .collect();
@@ -54,7 +64,7 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
             json!({
                 "prediction": a.prediction,
                 "summary": a.summary,
-                "made_in": cite_json(&a.made_in, &titles),
+                "made_in": cite_json(&a.made_in, &titles, &ep_dates),
             })
         })
         .collect();
@@ -66,8 +76,8 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
             json!({
                 "topic": d.topic,
                 "summary": d.summary,
-                "a": cite_json(&d.a, &titles),
-                "b": cite_json(&d.b, &titles),
+                "a": cite_json(&d.a, &titles, &ep_dates),
+                "b": cite_json(&d.b, &titles, &ep_dates),
             })
         })
         .collect();

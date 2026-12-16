@@ -20,8 +20,9 @@ Built with **SubQ Savant 1.4** (4M-token context window) — the whole analysis 
 |---|---|
 | Model | `subq-savant-1.4` via `https://api.subq.ai/v1` (Chat Completions) |
 | Context sent in one request | the entire archive, packed as one XML bundle (`<episode id title date dur url>` + `[HH:MM:SS] text`) |
-| Showcase run | *The Theo Archive* — 240 videos from `Theo - t3.gg`, packed to a single bundle under the 4M-token window |
-| Reasoning | `reasoning_effort: low`, `max_tokens: 32000` |
+| Showcase run | *The Theo Archive* — **213 videos** from `Theo - t3.gg` (120.2 hours of video), packed to **2,128,135 tokens** and sent in **one request** (2,092,819 prompt tokens, 20,770 completion tokens incl. reasoning, 379 s, `reasoning_effort: low`, streamed) |
+| Showcase result | 3 mind changes, 2 abandoned predictions, 2 phantom debates — **12 / 12 quotes verified verbatim** |
+| Reasoning | `reasoning_effort: low`, `max_tokens: 64000`, SSE streaming (`stream: true`) |
 | Requests | **1** for the analysis; no map/reduce, no recursive summarization |
 | Follow-ups | optional `prompt_cache_key` reuse for cheaper repeated passes |
 
@@ -49,6 +50,26 @@ Kikura measures this honestly: `kikura rag` runs a chunked BM25 retrieval
 baseline on the same archive with the same findings turned into questions, and
 records quote-token recall, quote hit-rate (≥ 60% of the quoted words
 recovered) and right-episode hit-rate. `showcase.json` carries both sides.
+
+**Measured on the showcase (Theo Archive, December 2026 run):**
+
+| | Savant 1-shot (2,092,819 tokens) | Chunked RAG (top-8 × 1.2k chars, BM25) |
+|---|---|---|
+| Questions answered | 7 findings in 1 request | 7 separate questions |
+| Quotes recovered verbatim | **12 / 12 (100%)** | avg quote token recall **55%** |
+| Quote hit-rate (≥ 60% of the quote recovered) | 100% | **43%** (3 / 7) |
+| Named the right episode | 100% | **29%** (2 / 7) |
+
+The RAG baseline model is a strong open-weights model
+(`nvidia/nemotron-3-ultra-550b-a55b:free` via OpenRouter) — the gap is the
+retrieval, not a weak model.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![mind changes](docs/screenshots/mind-changes.png) | ![rag](docs/screenshots/rag-ablation.png) |
+| ![abandoned](docs/screenshots/abandoned.png) | ![phantom](docs/screenshots/phantom-debates.png) |
 
 ---
 
@@ -107,10 +128,11 @@ export SUBQ_API_KEY=...            # or put it in .env
 
 kikura pack     --archive data/theo/archive.json --out data/theo/bundle.xml --budget-tokens 3400000
 kikura analyze  --archive data/theo/archive.json --out data/theo/report.json \
-                --provider subq --reasoning low --max-tokens 32000
+                --provider subq --reasoning low --max-tokens 64000 --budget-tokens 3600000
 kikura verify   --archive data/theo/archive.json --report data/theo/report.json
 kikura rag      --archive data/theo/archive.json --report data/theo/report.json \
-                --provider commandcode --top-k 8 --chunk-chars 1200 --out data/theo/rag.json
+                --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free \
+                --top-k 8 --chunk-chars 1200 --max-tokens 900 --out data/theo/rag.json
 kikura showcase --archive data/theo/archive.json --report data/theo/report.json \
                 --rag data/theo/rag.json --out app/public/showcase.json
 kikura serve    --dir app/dist --port 8787

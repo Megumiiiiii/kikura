@@ -205,7 +205,24 @@ pub fn run_baseline(
             ),
             ChatMessage::user(format!("Question: {question}\n\nRetrieved chunks:\n{ctx}")),
         ];
-        let out = provider.chat(&messages, max_tokens.or(Some(400)))?;
+        let mut out_res = None;
+        let mut last_err = None;
+        for attempt in 0..4u64 {
+            match provider.chat(&messages, max_tokens.or(Some(400))) {
+                Ok(o) => {
+                    out_res = Some(o);
+                    break;
+                }
+                Err(e) => {
+                    last_err = Some(e);
+                    std::thread::sleep(std::time::Duration::from_secs(4 + attempt * 5));
+                }
+            }
+        }
+        let out = match out_res {
+            Some(o) => o,
+            None => return Err(last_err.unwrap_or_else(|| anyhow::anyhow!("baseline call failed"))),
+        };
         let recall = quote_recall(&target_quote, &out.content);
         let right_ep = out.content.contains(&target_ep)
             || archive

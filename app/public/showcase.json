@@ -1,0 +1,2191 @@
+{
+  "abandoned_predictions": [
+    {
+      "made_in": {
+        "episode_date": "",
+        "episode_id": "yt:P7bxbDSnZRM",
+        "episode_title": "Fable Vs Astra Debate Is Over",
+        "match_ratio": 1.0,
+        "quote": "we'll have our first top 20 indie game on Steam that was built entirely with AI",
+        "t": 2524.16,
+        "time_url": "https://www.youtube.com/watch?v=P7bxbDSnZRM&t=2524s",
+        "verified": true
+      },
+      "prediction": "An AI-built indie game will reach Steam's top 20 within the year",
+      "summary": "The archive never revisits this forecast; no later episode reports such a game, and the topic quietly disappears."
+    },
+    {
+      "made_in": {
+        "episode_date": "2026-10-28",
+        "episode_id": "yt:NBCM_ZoWZo8",
+        "episode_title": "How To Give Claude Unlimited Usage",
+        "match_ratio": 1.0,
+        "quote": "loops like this are going to be pretty cheap except for the compute that they're running on",
+        "t": 2180.754,
+        "time_url": "https://www.youtube.com/watch?v=NBCM_ZoWZo8&t=2180s",
+        "verified": true
+      },
+      "prediction": "Agent loops will become cheap within a year",
+      "summary": "No later episode returns to this forecast; subsequent coverage is dominated by compute scarcity and the rising cost of running agents, not cheap loops."
+    }
+  ],
+  "archive": {
+    "date_from": "2025-12-18",
+    "date_to": "2026-12-10",
+    "episodes": 213,
+    "hours": 120.2,
+    "tokens": 2024167
+  },
+  "episodes_list": [
+    {
+      "date": null,
+      "duration_s": 1509.0,
+      "id": "yt:UJMrCTgJi0I",
+      "source": "youtube",
+      "title": "This Might Change Computers Forever",
+      "tokens": 5367,
+      "url": "https://www.youtube.com/watch?v=UJMrCTgJi0I"
+    },
+    {
+      "date": null,
+      "duration_s": 1376.0,
+      "id": "yt:yvVo3eq0UKE",
+      "source": "youtube",
+      "title": "holy sh*t, they're back",
+      "tokens": 5846,
+      "url": "https://www.youtube.com/watch?v=yvVo3eq0UKE"
+    },
+    {
+      "date": "2026-12-10",
+      "duration_s": 1160.0,
+      "id": "yt:2cVnzx6ztJo",
+      "source": "youtube",
+      "title": "Google Fixed Your Antigravity Sub (Kinda)",
+      "tokens": 5645,
+      "url": "https://www.youtube.com/watch?v=2cVnzx6ztJo"
+    },
+    {
+      "date": null,
+      "duration_s": 811.0,
+      "id": "yt:fpjDwg-1ATA",
+      "source": "youtube",
+      "title": "I think I'm addicted to Neon",
+      "tokens": 3808,
+      "url": "https://www.youtube.com/watch?v=fpjDwg-1ATA"
+    },
+    {
+      "date": null,
+      "duration_s": 1419.0,
+      "id": "yt:DkNUoPbqdQ4",
+      "source": "youtube",
+      "title": "Your prompts should feel delusional",
+      "tokens": 6624,
+      "url": "https://www.youtube.com/watch?v=DkNUoPbqdQ4"
+    },
+    {
+      "date": "2026-12-01",
+      "duration_s": 994.0,
+      "id": "yt:jI25v3pp5aY",
+      "source": "youtube",
+      "title": "So about Antigravity...",
+      "tokens": 4989,
+      "url": "https://www.youtube.com/watch?v=jI25v3pp5aY"
+    },
+    {
+      "date": "2026-11-22",
+      "duration_s": 2420.0,
+      "id": "yt:B2rFx4Fy1us",
+      "source": "youtube",
+      "title": "If you like Open Models, I'm sorry",
+      "tokens": 10709,
+      "url": "https://www.youtube.com/watch?v=B2rFx4Fy1us"
+    },
+    {
+      "date": "2026-11-20",
+      "duration_s": 1950.0,
+      "id": "yt:HQlk9RGx2dk",
+      "source": "youtube",
+      "title": "Where was Google hiding this?",
+      "tokens": 9137,
+      "url": "https://www.youtube.com/watch?v=HQlk9RGx2dk"
+    },
+    {
+      "date": "2026-11-19",
+      "duration_s": 1696.0,
+      "id": "yt:TDoXk7o3rxs",
+      "source": "youtube",
+      "title": "I'm gonna miss coding",
+      "tokens": 7816,
+      "url": "https://www.youtube.com/watch?v=TDoXk7o3rxs"
+    },
+    {
+      "date": "2026-11-18",
+      "duration_s": 2745.0,
+      "id": "yt:9KvI-zg4mfo",
+      "source": "youtube",
+      "title": "Astra 6.2 Is Unusable",
+      "tokens": 12786,
+      "url": "https://www.youtube.com/watch?v=9KvI-zg4mfo"
+    },
+    {
+      "date": "2026-11-15",
+      "duration_s": 1677.0,
+      "id": "yt:TWoS5Nmyoc8",
+      "source": "youtube",
+      "title": "Stop Searching For the Perfect Model",
+      "tokens": 7948,
+      "url": "https://www.youtube.com/watch?v=TWoS5Nmyoc8"
+    },
+    {
+      "date": "2026-11-13",
+      "duration_s": 1179.0,
+      "id": "yt:5BrgFY5jIn4",
+      "source": "youtube",
+      "title": "It’s so much worse than I thought…",
+      "tokens": 5401,
+      "url": "https://www.youtube.com/watch?v=5BrgFY5jIn4"
+    },
+    {
+      "date": "2026-11-12",
+      "duration_s": 2540.0,
+      "id": "yt:XtykeVoSmP8",
+      "source": "youtube",
+      "title": "I think I figured it out",
+      "tokens": 11598,
+      "url": "https://www.youtube.com/watch?v=XtykeVoSmP8"
+    },
+    {
+      "date": "2026-11-11",
+      "duration_s": 1777.0,
+      "id": "yt:OBNVzWYMKbE",
+      "source": "youtube",
+      "title": "Progress?",
+      "tokens": 8265,
+      "url": "https://www.youtube.com/watch?v=OBNVzWYMKbE"
+    },
+    {
+      "date": null,
+      "duration_s": 2901.0,
+      "id": "yt:yh5IAUow4Hc",
+      "source": "youtube",
+      "title": "Nobody Is Competing With Anthropic",
+      "tokens": 13193,
+      "url": "https://www.youtube.com/watch?v=yh5IAUow4Hc"
+    },
+    {
+      "date": null,
+      "duration_s": 2721.0,
+      "id": "yt:GtJKFhztgdM",
+      "source": "youtube",
+      "title": "Coding Isn't About Code Anymore",
+      "tokens": 12412,
+      "url": "https://www.youtube.com/watch?v=GtJKFhztgdM"
+    },
+    {
+      "date": "2026-11-06",
+      "duration_s": 2535.0,
+      "id": "yt:TFCDWrEBaFM",
+      "source": "youtube",
+      "title": "How Claude Fixes It's Own Code",
+      "tokens": 12432,
+      "url": "https://www.youtube.com/watch?v=TFCDWrEBaFM"
+    },
+    {
+      "date": null,
+      "duration_s": 2463.0,
+      "id": "yt:tc8GNdrhozA",
+      "source": "youtube",
+      "title": "I can't believe Pewdiepie made this",
+      "tokens": 10726,
+      "url": "https://www.youtube.com/watch?v=tc8GNdrhozA"
+    },
+    {
+      "date": null,
+      "duration_s": 1905.0,
+      "id": "yt:xq0eB8vxeqk",
+      "source": "youtube",
+      "title": "Agents Sucked At UI (Until Today)",
+      "tokens": 8361,
+      "url": "https://www.youtube.com/watch?v=xq0eB8vxeqk"
+    },
+    {
+      "date": null,
+      "duration_s": 950.0,
+      "id": "yt:Hq2c7pww1Ds",
+      "source": "youtube",
+      "title": "OpenAI is getting desperate",
+      "tokens": 4293,
+      "url": "https://www.youtube.com/watch?v=Hq2c7pww1Ds"
+    },
+    {
+      "date": "2026-11-02",
+      "duration_s": 1006.0,
+      "id": "yt:y5TEATUDDfc",
+      "source": "youtube",
+      "title": "Anthropic can't stop winning",
+      "tokens": 4847,
+      "url": "https://www.youtube.com/watch?v=y5TEATUDDfc"
+    },
+    {
+      "date": null,
+      "duration_s": 2970.0,
+      "id": "yt:ebILGCoN4UU",
+      "source": "youtube",
+      "title": "My last video about ai harnesses",
+      "tokens": 13524,
+      "url": "https://www.youtube.com/watch?v=ebILGCoN4UU"
+    },
+    {
+      "date": "2026-10-29",
+      "duration_s": 2510.0,
+      "id": "yt:uLGxb4F3SyI",
+      "source": "youtube",
+      "title": "T3 Code broke me",
+      "tokens": 12146,
+      "url": "https://www.youtube.com/watch?v=uLGxb4F3SyI"
+    },
+    {
+      "date": "2026-10-28",
+      "duration_s": 2328.0,
+      "id": "yt:NBCM_ZoWZo8",
+      "source": "youtube",
+      "title": "How To Give Claude Unlimited Usage",
+      "tokens": 10402,
+      "url": "https://www.youtube.com/watch?v=NBCM_ZoWZo8"
+    },
+    {
+      "date": null,
+      "duration_s": 2168.0,
+      "id": "yt:FHGfSjDGUIw",
+      "source": "youtube",
+      "title": "the hard truth about token spend",
+      "tokens": 9765,
+      "url": "https://www.youtube.com/watch?v=FHGfSjDGUIw"
+    },
+    {
+      "date": null,
+      "duration_s": 1838.0,
+      "id": "yt:5Bmp9cz1JN8",
+      "source": "youtube",
+      "title": "These 3 skills changed my life",
+      "tokens": 8951,
+      "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8"
+    },
+    {
+      "date": null,
+      "duration_s": 1763.0,
+      "id": "yt:USeyDcWyVCc",
+      "source": "youtube",
+      "title": "Even The NSA Got Involved",
+      "tokens": 8231,
+      "url": "https://www.youtube.com/watch?v=USeyDcWyVCc"
+    },
+    {
+      "date": "2026-10-20",
+      "duration_s": 1873.0,
+      "id": "yt:3OshsLm3_OQ",
+      "source": "youtube",
+      "title": "Opus 5.5 is proof that we do need smarter models",
+      "tokens": 8528,
+      "url": "https://www.youtube.com/watch?v=3OshsLm3_OQ"
+    },
+    {
+      "date": null,
+      "duration_s": 1908.0,
+      "id": "yt:m-B3jIMMmUE",
+      "source": "youtube",
+      "title": "Your prompts kinda suck",
+      "tokens": 8809,
+      "url": "https://www.youtube.com/watch?v=m-B3jIMMmUE"
+    },
+    {
+      "date": null,
+      "duration_s": 2885.0,
+      "id": "yt:hiI0Vk4NgeY",
+      "source": "youtube",
+      "title": "Anthropic Rebuilt Git (yes really)",
+      "tokens": 13796,
+      "url": "https://www.youtube.com/watch?v=hiI0Vk4NgeY"
+    },
+    {
+      "date": null,
+      "duration_s": 2310.0,
+      "id": "yt:NE006pkiAnk",
+      "source": "youtube",
+      "title": "So I've been testing Gemini 4...",
+      "tokens": 10518,
+      "url": "https://www.youtube.com/watch?v=NE006pkiAnk"
+    },
+    {
+      "date": "2026-10-13",
+      "duration_s": 2282.0,
+      "id": "yt:DbWL6Zs2j_g",
+      "source": "youtube",
+      "title": "Meta just caught up with Anthropic",
+      "tokens": 10331,
+      "url": "https://www.youtube.com/watch?v=DbWL6Zs2j_g"
+    },
+    {
+      "date": "2026-10-11",
+      "duration_s": 1098.0,
+      "id": "yt:vRS2leJLAI0",
+      "source": "youtube",
+      "title": "I thought AI was gonna get cheaper?",
+      "tokens": 4880,
+      "url": "https://www.youtube.com/watch?v=vRS2leJLAI0"
+    },
+    {
+      "date": null,
+      "duration_s": 2860.0,
+      "id": "yt:ND_kRgU_WlY",
+      "source": "youtube",
+      "title": "You can rewrite typescript in rust for $420k",
+      "tokens": 13231,
+      "url": "https://www.youtube.com/watch?v=ND_kRgU_WlY"
+    },
+    {
+      "date": null,
+      "duration_s": 2471.0,
+      "id": "yt:38_6C0dkKmU",
+      "source": "youtube",
+      "title": "finally a good small model",
+      "tokens": 10897,
+      "url": "https://www.youtube.com/watch?v=38_6C0dkKmU"
+    },
+    {
+      "date": "2026-10-07",
+      "duration_s": 2013.0,
+      "id": "yt:nYA0yASgaZI",
+      "source": "youtube",
+      "title": "Does the $200 Codex plan suck now?",
+      "tokens": 8731,
+      "url": "https://www.youtube.com/watch?v=nYA0yASgaZI"
+    },
+    {
+      "date": null,
+      "duration_s": 1697.0,
+      "id": "yt:pJljViiUEPw",
+      "source": "youtube",
+      "title": "I love Ultrafast (it's unusable)",
+      "tokens": 7278,
+      "url": "https://www.youtube.com/watch?v=pJljViiUEPw"
+    },
+    {
+      "date": null,
+      "duration_s": 4229.0,
+      "id": "yt:FsDUOUV9Vs8",
+      "source": "youtube",
+      "title": "Anthropic Made Claude Even Better",
+      "tokens": 19724,
+      "url": "https://www.youtube.com/watch?v=FsDUOUV9Vs8"
+    },
+    {
+      "date": "2026-09-29",
+      "duration_s": 1859.0,
+      "id": "yt:vu8X3YroB-w",
+      "source": "youtube",
+      "title": "OpenAI fights back",
+      "tokens": 8326,
+      "url": "https://www.youtube.com/watch?v=vu8X3YroB-w"
+    },
+    {
+      "date": "2026-09-29",
+      "duration_s": 1907.0,
+      "id": "yt:8WbW_n95wc4",
+      "source": "youtube",
+      "title": "OpenAI should be scared of this one",
+      "tokens": 8715,
+      "url": "https://www.youtube.com/watch?v=8WbW_n95wc4"
+    },
+    {
+      "date": null,
+      "duration_s": 1649.0,
+      "id": "yt:IBcBKgYUghU",
+      "source": "youtube",
+      "title": "So much for \"Pacing\" the Frontier",
+      "tokens": 7323,
+      "url": "https://www.youtube.com/watch?v=IBcBKgYUghU"
+    },
+    {
+      "date": null,
+      "duration_s": 1722.0,
+      "id": "yt:ejjBbaq9RmY",
+      "source": "youtube",
+      "title": "Getting the most out of Opus 5.5",
+      "tokens": 8198,
+      "url": "https://www.youtube.com/watch?v=ejjBbaq9RmY"
+    },
+    {
+      "date": null,
+      "duration_s": 2414.0,
+      "id": "yt:jgGyX7MPPVg",
+      "source": "youtube",
+      "title": "My new favorite model.",
+      "tokens": 10939,
+      "url": "https://www.youtube.com/watch?v=jgGyX7MPPVg"
+    },
+    {
+      "date": null,
+      "duration_s": 1673.0,
+      "id": "yt:jLgpzgpsWPc",
+      "source": "youtube",
+      "title": "Elon promised this one would be good...",
+      "tokens": 7653,
+      "url": "https://www.youtube.com/watch?v=jLgpzgpsWPc"
+    },
+    {
+      "date": "2026-09-22",
+      "duration_s": 2492.0,
+      "id": "yt:-XWSJM-Ue-o",
+      "source": "youtube",
+      "title": "So I was using Fable wrong...",
+      "tokens": 12085,
+      "url": "https://www.youtube.com/watch?v=-XWSJM-Ue-o"
+    },
+    {
+      "date": "2026-09-17",
+      "duration_s": 1629.0,
+      "id": "yt:iBrAWpjXNxs",
+      "source": "youtube",
+      "title": "Please stop using stupid models",
+      "tokens": 7185,
+      "url": "https://www.youtube.com/watch?v=iBrAWpjXNxs"
+    },
+    {
+      "date": null,
+      "duration_s": 2302.0,
+      "id": "yt:NvVbCqDgfCs",
+      "source": "youtube",
+      "title": "How I Code Without Typing",
+      "tokens": 10366,
+      "url": "https://www.youtube.com/watch?v=NvVbCqDgfCs"
+    },
+    {
+      "date": null,
+      "duration_s": 3773.0,
+      "id": "yt:oPZLPUtmROo",
+      "source": "youtube",
+      "title": "Did AI Kill React Native?",
+      "tokens": 18343,
+      "url": "https://www.youtube.com/watch?v=oPZLPUtmROo"
+    },
+    {
+      "date": null,
+      "duration_s": 2088.0,
+      "id": "yt:DlNTmbARUTA",
+      "source": "youtube",
+      "title": "I think they mean it this time",
+      "tokens": 10570,
+      "url": "https://www.youtube.com/watch?v=DlNTmbARUTA"
+    },
+    {
+      "date": null,
+      "duration_s": 4612.0,
+      "id": "yt:P7bxbDSnZRM",
+      "source": "youtube",
+      "title": "Fable Vs Astra Debate Is Over",
+      "tokens": 19537,
+      "url": "https://www.youtube.com/watch?v=P7bxbDSnZRM"
+    },
+    {
+      "date": null,
+      "duration_s": 1594.0,
+      "id": "yt:4B4R2T4w7Kg",
+      "source": "youtube",
+      "title": "This is really bad…",
+      "tokens": 7708,
+      "url": "https://www.youtube.com/watch?v=4B4R2T4w7Kg"
+    },
+    {
+      "date": null,
+      "duration_s": 2962.0,
+      "id": "yt:q1D90-uGvBg",
+      "source": "youtube",
+      "title": "You're using AI agents wrong",
+      "tokens": 13749,
+      "url": "https://www.youtube.com/watch?v=q1D90-uGvBg"
+    },
+    {
+      "date": null,
+      "duration_s": 1716.0,
+      "id": "yt:5KvY8CnBB3w",
+      "source": "youtube",
+      "title": "Stop Pretending You Understand Your Codebase",
+      "tokens": 8192,
+      "url": "https://www.youtube.com/watch?v=5KvY8CnBB3w"
+    },
+    {
+      "date": null,
+      "duration_s": 2652.0,
+      "id": "yt:XFWpf0wLbh0",
+      "source": "youtube",
+      "title": "It's Here.",
+      "tokens": 12721,
+      "url": "https://www.youtube.com/watch?v=XFWpf0wLbh0"
+    },
+    {
+      "date": null,
+      "duration_s": 3306.0,
+      "id": "yt:r_dw-1109Ag",
+      "source": "youtube",
+      "title": "My New Favorite Model",
+      "tokens": 16469,
+      "url": "https://www.youtube.com/watch?v=r_dw-1109Ag"
+    },
+    {
+      "date": "2026-09-01",
+      "duration_s": 2063.0,
+      "id": "yt:SU7T8FztjKQ",
+      "source": "youtube",
+      "title": "This Model Shouldn't Exist...",
+      "tokens": 10276,
+      "url": "https://www.youtube.com/watch?v=SU7T8FztjKQ"
+    },
+    {
+      "date": "2026-08-30",
+      "duration_s": 920.0,
+      "id": "yt:Q7n0PGbMW_U",
+      "source": "youtube",
+      "title": "Anthropic Is \"Increasing\" Your Limits",
+      "tokens": 4609,
+      "url": "https://www.youtube.com/watch?v=Q7n0PGbMW_U"
+    },
+    {
+      "date": null,
+      "duration_s": 1625.0,
+      "id": "yt:jKCjLzjmiaA",
+      "source": "youtube",
+      "title": "Well This Was Unexpected...",
+      "tokens": 8047,
+      "url": "https://www.youtube.com/watch?v=jKCjLzjmiaA"
+    },
+    {
+      "date": "2026-08-25",
+      "duration_s": 2369.0,
+      "id": "yt:Jf54k7tFeEc",
+      "source": "youtube",
+      "title": "Turn off Claude Code's Memory",
+      "tokens": 10775,
+      "url": "https://www.youtube.com/watch?v=Jf54k7tFeEc"
+    },
+    {
+      "date": "2026-08-24",
+      "duration_s": 2028.0,
+      "id": "yt:0wemf5SZkW4",
+      "source": "youtube",
+      "title": "Boris Is Right Again (I Hate It)",
+      "tokens": 9784,
+      "url": "https://www.youtube.com/watch?v=0wemf5SZkW4"
+    },
+    {
+      "date": "2026-08-22",
+      "duration_s": 2196.0,
+      "id": "yt:06BvFMW8Ng8",
+      "source": "youtube",
+      "title": "Which AI Models Are Worth Using",
+      "tokens": 9778,
+      "url": "https://www.youtube.com/watch?v=06BvFMW8Ng8"
+    },
+    {
+      "date": "2026-08-20",
+      "duration_s": 1908.0,
+      "id": "yt:4wVNFaFDIn8",
+      "source": "youtube",
+      "title": "MacOS Is Making Your Mac Slow",
+      "tokens": 8081,
+      "url": "https://www.youtube.com/watch?v=4wVNFaFDIn8"
+    },
+    {
+      "date": "2026-08-18",
+      "duration_s": 2302.0,
+      "id": "yt:0oXOOlqVu5M",
+      "source": "youtube",
+      "title": "So I tried Matt's skills...",
+      "tokens": 10324,
+      "url": "https://www.youtube.com/watch?v=0oXOOlqVu5M"
+    },
+    {
+      "date": null,
+      "duration_s": 1877.0,
+      "id": "yt:dLhcLqoff6k",
+      "source": "youtube",
+      "title": "I'm done with terminals",
+      "tokens": 8569,
+      "url": "https://www.youtube.com/watch?v=dLhcLqoff6k"
+    },
+    {
+      "date": null,
+      "duration_s": 1919.0,
+      "id": "yt:Be-NqsW-wuk",
+      "source": "youtube",
+      "title": "Claude watermarks your code now",
+      "tokens": 8778,
+      "url": "https://www.youtube.com/watch?v=Be-NqsW-wuk"
+    },
+    {
+      "date": "2026-08-13",
+      "duration_s": 1531.0,
+      "id": "yt:c7W8jpsjtCc",
+      "source": "youtube",
+      "title": "xAI just caught up (Grok 4.6 is here)",
+      "tokens": 6848,
+      "url": "https://www.youtube.com/watch?v=c7W8jpsjtCc"
+    },
+    {
+      "date": null,
+      "duration_s": 3075.0,
+      "id": "yt:e1snsuY4lTI",
+      "source": "youtube",
+      "title": "My AGENTS.md & SKILLS.md Breakdown (Don't copy them)",
+      "tokens": 14848,
+      "url": "https://www.youtube.com/watch?v=e1snsuY4lTI"
+    },
+    {
+      "date": null,
+      "duration_s": 1097.0,
+      "id": "yt:gVfEtktkvnE",
+      "source": "youtube",
+      "title": "Did Anthropic finally fix MCP?",
+      "tokens": 5053,
+      "url": "https://www.youtube.com/watch?v=gVfEtktkvnE"
+    },
+    {
+      "date": "2026-08-07",
+      "duration_s": 2682.0,
+      "id": "yt:-Gj0-EIyx6g",
+      "source": "youtube",
+      "title": "Meta's Claude Code clone is INSANELY cheap",
+      "tokens": 11729,
+      "url": "https://www.youtube.com/watch?v=-Gj0-EIyx6g"
+    },
+    {
+      "date": "2026-08-05",
+      "duration_s": 3520.0,
+      "id": "yt:zqOrriq20Tc",
+      "source": "youtube",
+      "title": "Apple Changed...",
+      "tokens": 15805,
+      "url": "https://www.youtube.com/watch?v=zqOrriq20Tc"
+    },
+    {
+      "date": "2026-08-04",
+      "duration_s": 1652.0,
+      "id": "yt:TKlOCjLMNtw",
+      "source": "youtube",
+      "title": "Fable Broke My App and Couldn't Fix It",
+      "tokens": 7447,
+      "url": "https://www.youtube.com/watch?v=TKlOCjLMNtw"
+    },
+    {
+      "date": "2026-08-02",
+      "duration_s": 1418.0,
+      "id": "yt:XFSwfwiM8nk",
+      "source": "youtube",
+      "title": "Linus Entered the AI Debate",
+      "tokens": 6960,
+      "url": "https://www.youtube.com/watch?v=XFSwfwiM8nk"
+    },
+    {
+      "date": null,
+      "duration_s": 1931.0,
+      "id": "yt:x7p5cClmdfI",
+      "source": "youtube",
+      "title": "NVIDIA calls out Anthropic",
+      "tokens": 9140,
+      "url": "https://www.youtube.com/watch?v=x7p5cClmdfI"
+    },
+    {
+      "date": "2026-07-28",
+      "duration_s": 2327.0,
+      "id": "yt:Y8cY1DEURtE",
+      "source": "youtube",
+      "title": "Codeberg, are you serious?!?",
+      "tokens": 10882,
+      "url": "https://www.youtube.com/watch?v=Y8cY1DEURtE"
+    },
+    {
+      "date": null,
+      "duration_s": 2161.0,
+      "id": "yt:eTZygkJLmqs",
+      "source": "youtube",
+      "title": "Anthropic and OpenAI are terrified of Kimi",
+      "tokens": 10198,
+      "url": "https://www.youtube.com/watch?v=eTZygkJLmqs"
+    },
+    {
+      "date": null,
+      "duration_s": 2669.0,
+      "id": "yt:cIgoqAy_Vs8",
+      "source": "youtube",
+      "title": "Opus 5 is my new go-to model",
+      "tokens": 12682,
+      "url": "https://www.youtube.com/watch?v=cIgoqAy_Vs8"
+    },
+    {
+      "date": "2026-07-23",
+      "duration_s": 1019.0,
+      "id": "yt:32iH1WBJbJo",
+      "source": "youtube",
+      "title": "Did GPT-6 Break Out During Testing?",
+      "tokens": 4877,
+      "url": "https://www.youtube.com/watch?v=32iH1WBJbJo"
+    },
+    {
+      "date": "2026-07-22",
+      "duration_s": 1451.0,
+      "id": "yt:434cG4g5KLE",
+      "source": "youtube",
+      "title": "Write Code You Will Never Read Again",
+      "tokens": 6641,
+      "url": "https://www.youtube.com/watch?v=434cG4g5KLE"
+    },
+    {
+      "date": null,
+      "duration_s": 1153.0,
+      "id": "yt:xmGY276gEFY",
+      "source": "youtube",
+      "title": "Claude Code's creator has some really good advice",
+      "tokens": 5648,
+      "url": "https://www.youtube.com/watch?v=xmGY276gEFY"
+    },
+    {
+      "date": "2026-07-17",
+      "duration_s": 3459.0,
+      "id": "yt:IfkBQyWuTOE",
+      "source": "youtube",
+      "title": "Fable 5 vs GPT-5.6",
+      "tokens": 15505,
+      "url": "https://www.youtube.com/watch?v=IfkBQyWuTOE"
+    },
+    {
+      "date": "2026-07-16",
+      "duration_s": 1848.0,
+      "id": "yt:Noo0NWD0gHU",
+      "source": "youtube",
+      "title": "I need you to hear me out (it’s REALLY good)",
+      "tokens": 8146,
+      "url": "https://www.youtube.com/watch?v=Noo0NWD0gHU"
+    },
+    {
+      "date": "2026-07-14",
+      "duration_s": 3607.0,
+      "id": "yt:kAjNWanR3n8",
+      "source": "youtube",
+      "title": "Zig's creator can't stop himself",
+      "tokens": 16946,
+      "url": "https://www.youtube.com/watch?v=kAjNWanR3n8"
+    },
+    {
+      "date": "2026-07-13",
+      "duration_s": 1559.0,
+      "id": "yt:t8hfOyF4ehw",
+      "source": "youtube",
+      "title": "I can't believe they released this",
+      "tokens": 6936,
+      "url": "https://www.youtube.com/watch?v=t8hfOyF4ehw"
+    },
+    {
+      "date": "2026-07-13",
+      "duration_s": 1809.0,
+      "id": "yt:sKmrLtB47WA",
+      "source": "youtube",
+      "title": "This is absolute chaos...",
+      "tokens": 8340,
+      "url": "https://www.youtube.com/watch?v=sKmrLtB47WA"
+    },
+    {
+      "date": null,
+      "duration_s": 2160.0,
+      "id": "yt:IyoTJHLmClo",
+      "source": "youtube",
+      "title": "GPT-5.6: The Review",
+      "tokens": 9892,
+      "url": "https://www.youtube.com/watch?v=IyoTJHLmClo"
+    },
+    {
+      "date": "2026-07-10",
+      "duration_s": 1611.0,
+      "id": "yt:zl_Z5TNJB3U",
+      "source": "youtube",
+      "title": "The unexpected death of Codex",
+      "tokens": 7373,
+      "url": "https://www.youtube.com/watch?v=zl_Z5TNJB3U"
+    },
+    {
+      "date": "2026-07-08",
+      "duration_s": 1484.0,
+      "id": "yt:U3uX115I9sY",
+      "source": "youtube",
+      "title": "Oh no (the new Grok model is good)",
+      "tokens": 6705,
+      "url": "https://www.youtube.com/watch?v=U3uX115I9sY"
+    },
+    {
+      "date": "2026-07-07",
+      "duration_s": 1691.0,
+      "id": "yt:wnfxSxP8pGs",
+      "source": "youtube",
+      "title": "I need to rant about local models",
+      "tokens": 7310,
+      "url": "https://www.youtube.com/watch?v=wnfxSxP8pGs"
+    },
+    {
+      "date": null,
+      "duration_s": 2595.0,
+      "id": "yt:8GRmLR__OGQ",
+      "source": "youtube",
+      "title": "A proper guide to Fable 5",
+      "tokens": 12848,
+      "url": "https://www.youtube.com/watch?v=8GRmLR__OGQ"
+    },
+    {
+      "date": null,
+      "duration_s": 1404.0,
+      "id": "yt:5LqC6qdVAwU",
+      "source": "youtube",
+      "title": "You were lied to about Fable",
+      "tokens": 7015,
+      "url": "https://www.youtube.com/watch?v=5LqC6qdVAwU"
+    },
+    {
+      "date": null,
+      "duration_s": 2286.0,
+      "id": "yt:9tGrhrVKCrE",
+      "source": "youtube",
+      "title": "Why I’m moving to Linux (for real)",
+      "tokens": 10463,
+      "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE"
+    },
+    {
+      "date": "2026-06-30",
+      "duration_s": 1891.0,
+      "id": "yt:ypO0q_8zhWw",
+      "source": "youtube",
+      "title": "Why is OpenAI so much more efficient?",
+      "tokens": 8556,
+      "url": "https://www.youtube.com/watch?v=ypO0q_8zhWw"
+    },
+    {
+      "date": "2026-06-28",
+      "duration_s": 1364.0,
+      "id": "yt:m5faQ13A90M",
+      "source": "youtube",
+      "title": "I hope you already own a Macbook...",
+      "tokens": 6220,
+      "url": "https://www.youtube.com/watch?v=m5faQ13A90M"
+    },
+    {
+      "date": null,
+      "duration_s": 1808.0,
+      "id": "yt:yzRJDl5GQVg",
+      "source": "youtube",
+      "title": "GPT-5.6 is here, and we can’t use it",
+      "tokens": 8891,
+      "url": "https://www.youtube.com/watch?v=yzRJDl5GQVg"
+    },
+    {
+      "date": "2026-06-26",
+      "duration_s": 1164.0,
+      "id": "yt:23BtT8P7rCA",
+      "source": "youtube",
+      "title": "Dear Google, we need to talk.",
+      "tokens": 5443,
+      "url": "https://www.youtube.com/watch?v=23BtT8P7rCA"
+    },
+    {
+      "date": null,
+      "duration_s": 1197.0,
+      "id": "yt:cOxC0t8DqYk",
+      "source": "youtube",
+      "title": "Is it ever coming back?",
+      "tokens": 5779,
+      "url": "https://www.youtube.com/watch?v=cOxC0t8DqYk"
+    },
+    {
+      "date": null,
+      "duration_s": 2674.0,
+      "id": "yt:wEAb0x3wTRc",
+      "source": "youtube",
+      "title": "I don't have time to build these things, will you?",
+      "tokens": 12035,
+      "url": "https://www.youtube.com/watch?v=wEAb0x3wTRc"
+    },
+    {
+      "date": null,
+      "duration_s": 1402.0,
+      "id": "yt:WBT-z_-OPhw",
+      "source": "youtube",
+      "title": "It’s time to go bigger",
+      "tokens": 6743,
+      "url": "https://www.youtube.com/watch?v=WBT-z_-OPhw"
+    },
+    {
+      "date": "2026-06-17",
+      "duration_s": 1667.0,
+      "id": "yt:FDxW2bfBOWE",
+      "source": "youtube",
+      "title": "I hated making this video...",
+      "tokens": 7951,
+      "url": "https://www.youtube.com/watch?v=FDxW2bfBOWE"
+    },
+    {
+      "date": "2026-06-15",
+      "duration_s": 1772.0,
+      "id": "yt:cZ3kARY_MDI",
+      "source": "youtube",
+      "title": "The weird situation with Fable",
+      "tokens": 8463,
+      "url": "https://www.youtube.com/watch?v=cZ3kARY_MDI"
+    },
+    {
+      "date": "2026-06-12",
+      "duration_s": 860.0,
+      "id": "yt:W-kM56mf-Nw",
+      "source": "youtube",
+      "title": "BREAKING: Fable and Mythos have been taken down for security concerns.",
+      "tokens": 4334,
+      "url": "https://www.youtube.com/watch?v=W-kM56mf-Nw"
+    },
+    {
+      "date": "2026-06-12",
+      "duration_s": 1841.0,
+      "id": "yt:3sTu8sSLVfg",
+      "source": "youtube",
+      "title": "Mythos is here, it’s time to start tokenmaxxing",
+      "tokens": 9308,
+      "url": "https://www.youtube.com/watch?v=3sTu8sSLVfg"
+    },
+    {
+      "date": null,
+      "duration_s": 1974.0,
+      "id": "yt:7IewbRdaBWI",
+      "source": "youtube",
+      "title": "Fable is Mythos, and it is really good.",
+      "tokens": 8941,
+      "url": "https://www.youtube.com/watch?v=7IewbRdaBWI"
+    },
+    {
+      "date": "2026-06-08",
+      "duration_s": 2697.0,
+      "id": "yt:xjucOlb_mFM",
+      "source": "youtube",
+      "title": "I didn’t expect this from Anthropic",
+      "tokens": 13043,
+      "url": "https://www.youtube.com/watch?v=xjucOlb_mFM"
+    },
+    {
+      "date": "2026-06-06",
+      "duration_s": 1811.0,
+      "id": "yt:n2YtM-MecZk",
+      "source": "youtube",
+      "title": "Cloudflare bought Vite to destroy Vercel",
+      "tokens": 8778,
+      "url": "https://www.youtube.com/watch?v=n2YtM-MecZk"
+    },
+    {
+      "date": null,
+      "duration_s": 1137.0,
+      "id": "yt:iN_9aH3VuzU",
+      "source": "youtube",
+      "title": "I miss when programmers were lazy.",
+      "tokens": 5606,
+      "url": "https://www.youtube.com/watch?v=iN_9aH3VuzU"
+    },
+    {
+      "date": "2026-06-02",
+      "duration_s": 1230.0,
+      "id": "yt:WnBx1Vi7M6w",
+      "source": "youtube",
+      "title": "More Prompts = Worse Code?",
+      "tokens": 6045,
+      "url": "https://www.youtube.com/watch?v=WnBx1Vi7M6w"
+    },
+    {
+      "date": "2026-05-31",
+      "duration_s": 1951.0,
+      "id": "yt:JpSHyEIZ_bo",
+      "source": "youtube",
+      "title": "SWE-Bench is getting replaced???",
+      "tokens": 9264,
+      "url": "https://www.youtube.com/watch?v=JpSHyEIZ_bo"
+    },
+    {
+      "date": null,
+      "duration_s": 1675.0,
+      "id": "yt:q88yYhLSPC0",
+      "source": "youtube",
+      "title": "Holy sh*t I think Anthropic is profitable now",
+      "tokens": 7751,
+      "url": "https://www.youtube.com/watch?v=q88yYhLSPC0"
+    },
+    {
+      "date": null,
+      "duration_s": 2854.0,
+      "id": "yt:xJaMTo2YgO8",
+      "source": "youtube",
+      "title": "How I code with AI changed a lot",
+      "tokens": 13365,
+      "url": "https://www.youtube.com/watch?v=xJaMTo2YgO8"
+    },
+    {
+      "date": null,
+      "duration_s": 2277.0,
+      "id": "yt:JMYspR42HFM",
+      "source": "youtube",
+      "title": "Claude Code vs Codex vs Cursor (an honest comparison)",
+      "tokens": 10448,
+      "url": "https://www.youtube.com/watch?v=JMYspR42HFM"
+    },
+    {
+      "date": "2026-05-24",
+      "duration_s": 2250.0,
+      "id": "yt:UvUzpSlXKtg",
+      "source": "youtube",
+      "title": "Cursor just crushed Claude Code",
+      "tokens": 10257,
+      "url": "https://www.youtube.com/watch?v=UvUzpSlXKtg"
+    },
+    {
+      "date": "2026-05-21",
+      "duration_s": 1637.0,
+      "id": "yt:XKA94rcu8b8",
+      "source": "youtube",
+      "title": "This is bad...",
+      "tokens": 7753,
+      "url": "https://www.youtube.com/watch?v=XKA94rcu8b8"
+    },
+    {
+      "date": "2026-05-19",
+      "duration_s": 1417.0,
+      "id": "yt:1p334v40npw",
+      "source": "youtube",
+      "title": "I'm scared to make this video",
+      "tokens": 6658,
+      "url": "https://www.youtube.com/watch?v=1p334v40npw"
+    },
+    {
+      "date": null,
+      "duration_s": 2346.0,
+      "id": "yt:3A4y_Iw_gpU",
+      "source": "youtube",
+      "title": "Why Copilot's Billing Had To Change",
+      "tokens": 10140,
+      "url": "https://www.youtube.com/watch?v=3A4y_Iw_gpU"
+    },
+    {
+      "date": "2026-05-15",
+      "duration_s": 2039.0,
+      "id": "yt:M_HxHr7du5M",
+      "source": "youtube",
+      "title": "AI Is Hacking Everything Now...",
+      "tokens": 9666,
+      "url": "https://www.youtube.com/watch?v=M_HxHr7du5M"
+    },
+    {
+      "date": "2026-05-14",
+      "duration_s": 2751.0,
+      "id": "yt:131yAOjxHHQ",
+      "source": "youtube",
+      "title": "I’m done.",
+      "tokens": 12611,
+      "url": "https://www.youtube.com/watch?v=131yAOjxHHQ"
+    },
+    {
+      "date": "2026-05-12",
+      "duration_s": 2166.0,
+      "id": "yt:S9EGx6ik-18",
+      "source": "youtube",
+      "title": "Stop letting your agents write Markdown.",
+      "tokens": 10251,
+      "url": "https://www.youtube.com/watch?v=S9EGx6ik-18"
+    },
+    {
+      "date": "2026-05-12",
+      "duration_s": 1650.0,
+      "id": "yt:gILMoijqeGA",
+      "source": "youtube",
+      "title": "I wish this was clickbait",
+      "tokens": 7839,
+      "url": "https://www.youtube.com/watch?v=gILMoijqeGA"
+    },
+    {
+      "date": null,
+      "duration_s": 3403.0,
+      "id": "yt:lNVa33qUzZ8",
+      "source": "youtube",
+      "title": "We all fell for it…",
+      "tokens": 16233,
+      "url": "https://www.youtube.com/watch?v=lNVa33qUzZ8"
+    },
+    {
+      "date": null,
+      "duration_s": 2113.0,
+      "id": "yt:3pkz-Ie_k_c",
+      "source": "youtube",
+      "title": "Anthropic just…wait what",
+      "tokens": 9499,
+      "url": "https://www.youtube.com/watch?v=3pkz-Ie_k_c"
+    },
+    {
+      "date": null,
+      "duration_s": 3046.0,
+      "id": "yt:HuE7OvOckfE",
+      "source": "youtube",
+      "title": "Get In, We're Leaving GitHub",
+      "tokens": 13587,
+      "url": "https://www.youtube.com/watch?v=HuE7OvOckfE"
+    },
+    {
+      "date": "2026-05-05",
+      "duration_s": 2472.0,
+      "id": "yt:VDPMXSAxiWk",
+      "source": "youtube",
+      "title": "Prime is (mostly) right about AI",
+      "tokens": 11452,
+      "url": "https://www.youtube.com/watch?v=VDPMXSAxiWk"
+    },
+    {
+      "date": null,
+      "duration_s": 2206.0,
+      "id": "yt:fxxpQhJyupQ",
+      "source": "youtube",
+      "title": "Microsoft and OpenAI break up (Amazon is pumped)",
+      "tokens": 10293,
+      "url": "https://www.youtube.com/watch?v=fxxpQhJyupQ"
+    },
+    {
+      "date": "2026-05-01",
+      "duration_s": 2079.0,
+      "id": "yt:J8O9LLpJNrg",
+      "source": "youtube",
+      "title": "Seriously, Anthropic??",
+      "tokens": 9908,
+      "url": "https://www.youtube.com/watch?v=J8O9LLpJNrg"
+    },
+    {
+      "date": "2026-04-30",
+      "duration_s": 2111.0,
+      "id": "yt:R7ex-Gt8dtw",
+      "source": "youtube",
+      "title": "Github is Falling Apart",
+      "tokens": 9590,
+      "url": "https://www.youtube.com/watch?v=R7ex-Gt8dtw"
+    },
+    {
+      "date": null,
+      "duration_s": 2339.0,
+      "id": "yt:v1MptV67kSI",
+      "source": "youtube",
+      "title": "Claude Code's favorite tech stack",
+      "tokens": 11649,
+      "url": "https://www.youtube.com/watch?v=v1MptV67kSI"
+    },
+    {
+      "date": "2026-04-28",
+      "duration_s": 3247.0,
+      "id": "yt:88qc67oYDl4",
+      "source": "youtube",
+      "title": "Realistic advice about software dev right now",
+      "tokens": 15087,
+      "url": "https://www.youtube.com/watch?v=88qc67oYDl4"
+    },
+    {
+      "date": null,
+      "duration_s": 1326.0,
+      "id": "yt:DWcqbPm_Rn4",
+      "source": "youtube",
+      "title": "Markdown is a terrible language",
+      "tokens": 6227,
+      "url": "https://www.youtube.com/watch?v=DWcqbPm_Rn4"
+    },
+    {
+      "date": "2026-04-25",
+      "duration_s": 2212.0,
+      "id": "yt:P6u0K3-z2p4",
+      "source": "youtube",
+      "title": "Why people spend millions on Github stars",
+      "tokens": 10284,
+      "url": "https://www.youtube.com/watch?v=P6u0K3-z2p4"
+    },
+    {
+      "date": null,
+      "duration_s": 1629.0,
+      "id": "yt:HUsDzyJ3H64",
+      "source": "youtube",
+      "title": "I don’t really like GPT-5.5…",
+      "tokens": 7626,
+      "url": "https://www.youtube.com/watch?v=HUsDzyJ3H64"
+    },
+    {
+      "date": "2026-04-22",
+      "duration_s": 1581.0,
+      "id": "yt:YY04jVCKeB4",
+      "source": "youtube",
+      "title": "Open source is dead now?",
+      "tokens": 7540,
+      "url": "https://www.youtube.com/watch?v=YY04jVCKeB4"
+    },
+    {
+      "date": "2026-04-21",
+      "duration_s": 2274.0,
+      "id": "yt:wDgq9aiuL-w",
+      "source": "youtube",
+      "title": "Did Anthropic just kill Figma?",
+      "tokens": 10231,
+      "url": "https://www.youtube.com/watch?v=wDgq9aiuL-w"
+    },
+    {
+      "date": null,
+      "duration_s": 2655.0,
+      "id": "yt:KFisvc-AMII",
+      "source": "youtube",
+      "title": "Did Claude really get dumber again?",
+      "tokens": 12809,
+      "url": "https://www.youtube.com/watch?v=KFisvc-AMII"
+    },
+    {
+      "date": null,
+      "duration_s": 2280.0,
+      "id": "yt:zd6tBbCwkks",
+      "source": "youtube",
+      "title": "This model is kind of a disaster.",
+      "tokens": 10331,
+      "url": "https://www.youtube.com/watch?v=zd6tBbCwkks"
+    },
+    {
+      "date": "2026-04-16",
+      "duration_s": 1807.0,
+      "id": "yt:WkHdkwDQJ5o",
+      "source": "youtube",
+      "title": "Claude's new Cursor killer just dropped",
+      "tokens": 8027,
+      "url": "https://www.youtube.com/watch?v=WkHdkwDQJ5o"
+    },
+    {
+      "date": null,
+      "duration_s": 2384.0,
+      "id": "yt:G1xqTjoihfo",
+      "source": "youtube",
+      "title": "A letter to tech CEOs",
+      "tokens": 11949,
+      "url": "https://www.youtube.com/watch?v=G1xqTjoihfo"
+    },
+    {
+      "date": "2026-04-14",
+      "duration_s": 1411.0,
+      "id": "yt:ysS8GDwsaK8",
+      "source": "youtube",
+      "title": "Anthropic thinks they're Apple. They're actually hypocrites.",
+      "tokens": 6929,
+      "url": "https://www.youtube.com/watch?v=ysS8GDwsaK8"
+    },
+    {
+      "date": null,
+      "duration_s": 2363.0,
+      "id": "yt:I82j7AzMU80",
+      "source": "youtube",
+      "title": "How does Claude Code *actually* work?",
+      "tokens": 11274,
+      "url": "https://www.youtube.com/watch?v=I82j7AzMU80"
+    },
+    {
+      "date": null,
+      "duration_s": 2023.0,
+      "id": "yt:ND9CSuzvrIY",
+      "source": "youtube",
+      "title": "I’m scared about the future of security",
+      "tokens": 9842,
+      "url": "https://www.youtube.com/watch?v=ND9CSuzvrIY"
+    },
+    {
+      "date": "2026-04-08",
+      "duration_s": 4908.0,
+      "id": "yt:3DNkDIVKtK8",
+      "source": "youtube",
+      "title": "Crashing out at Anthropic and getting Pi pilled",
+      "tokens": 23675,
+      "url": "https://www.youtube.com/watch?v=3DNkDIVKtK8"
+    },
+    {
+      "date": "2026-04-08",
+      "duration_s": 1585.0,
+      "id": "yt:aFcVKzfkJPk",
+      "source": "youtube",
+      "title": "Claude Mythos and the end of software",
+      "tokens": 7385,
+      "url": "https://www.youtube.com/watch?v=aFcVKzfkJPk"
+    },
+    {
+      "date": null,
+      "duration_s": 1943.0,
+      "id": "yt:TilDSWeiAlw",
+      "source": "youtube",
+      "title": "The language holding our agents back.",
+      "tokens": 9592,
+      "url": "https://www.youtube.com/watch?v=TilDSWeiAlw"
+    },
+    {
+      "date": "2026-04-05",
+      "duration_s": 1463.0,
+      "id": "yt:stZr6U_7S90",
+      "source": "youtube",
+      "title": "Claude Code is unusable now",
+      "tokens": 7055,
+      "url": "https://www.youtube.com/watch?v=stZr6U_7S90"
+    },
+    {
+      "date": "2026-04-04",
+      "duration_s": 2385.0,
+      "id": "yt:08NqrRQArNw",
+      "source": "youtube",
+      "title": "I’m serious.",
+      "tokens": 11307,
+      "url": "https://www.youtube.com/watch?v=08NqrRQArNw"
+    },
+    {
+      "date": "2026-04-01",
+      "duration_s": 977.0,
+      "id": "yt:icu0GZcSb58",
+      "source": "youtube",
+      "title": "I got DMCA'd by Anthropic (not a joke)",
+      "tokens": 4835,
+      "url": "https://www.youtube.com/watch?v=icu0GZcSb58"
+    },
+    {
+      "date": null,
+      "duration_s": 2367.0,
+      "id": "yt:Wvj1mTqyzsQ",
+      "source": "youtube",
+      "title": "BREAKING: Claude Code source leaked",
+      "tokens": 12033,
+      "url": "https://www.youtube.com/watch?v=Wvj1mTqyzsQ"
+    },
+    {
+      "date": null,
+      "duration_s": 2004.0,
+      "id": "yt:1t-k6-m50Fc",
+      "source": "youtube",
+      "title": "Saving the web from Javascript bloat",
+      "tokens": 9982,
+      "url": "https://www.youtube.com/watch?v=1t-k6-m50Fc"
+    },
+    {
+      "date": "2026-03-26",
+      "duration_s": 2338.0,
+      "id": "yt:l-gfVIm0Xn8",
+      "source": "youtube",
+      "title": "OpenAI is lying",
+      "tokens": 10780,
+      "url": "https://www.youtube.com/watch?v=l-gfVIm0Xn8"
+    },
+    {
+      "date": "2026-03-25",
+      "duration_s": 2259.0,
+      "id": "yt:w62xTVuyu3s",
+      "source": "youtube",
+      "title": "AI has a subsidization problem",
+      "tokens": 10688,
+      "url": "https://www.youtube.com/watch?v=w62xTVuyu3s"
+    },
+    {
+      "date": "2026-03-23",
+      "duration_s": 1030.0,
+      "id": "yt:RIkSlHgQYog",
+      "source": "youtube",
+      "title": "I need you guys to trust me on this (sorry Anthropic)",
+      "tokens": 5229,
+      "url": "https://www.youtube.com/watch?v=RIkSlHgQYog"
+    },
+    {
+      "date": null,
+      "duration_s": 1668.0,
+      "id": "yt:QGnKTRtEH50",
+      "source": "youtube",
+      "title": "Did Cursor really steal Kimi???",
+      "tokens": 8148,
+      "url": "https://www.youtube.com/watch?v=QGnKTRtEH50"
+    },
+    {
+      "date": "2026-03-20",
+      "duration_s": 1478.0,
+      "id": "yt:QwShVo0zfuk",
+      "source": "youtube",
+      "title": "Everything needs to change",
+      "tokens": 7200,
+      "url": "https://www.youtube.com/watch?v=QwShVo0zfuk"
+    },
+    {
+      "date": null,
+      "duration_s": 1871.0,
+      "id": "yt:mVKxygo5Sdo",
+      "source": "youtube",
+      "title": "Vercel accuses Cloudflare of stealing",
+      "tokens": 9003,
+      "url": "https://www.youtube.com/watch?v=mVKxygo5Sdo"
+    },
+    {
+      "date": null,
+      "duration_s": 1805.0,
+      "id": "yt:JKbVk6bIXvA",
+      "source": "youtube",
+      "title": "I did not expect this...",
+      "tokens": 8248,
+      "url": "https://www.youtube.com/watch?v=JKbVk6bIXvA"
+    },
+    {
+      "date": null,
+      "duration_s": 2015.0,
+      "id": "yt:v0gyPfrlOc8",
+      "source": "youtube",
+      "title": "You don't want to be a manager.",
+      "tokens": 9990,
+      "url": "https://www.youtube.com/watch?v=v0gyPfrlOc8"
+    },
+    {
+      "date": "2026-03-12",
+      "duration_s": 1402.0,
+      "id": "yt:EUE8N6mqtGg",
+      "source": "youtube",
+      "title": "So I stopped using Ghostty...",
+      "tokens": 6594,
+      "url": "https://www.youtube.com/watch?v=EUE8N6mqtGg"
+    },
+    {
+      "date": null,
+      "duration_s": 3916.0,
+      "id": "yt:4wAXvZfCXTg",
+      "source": "youtube",
+      "title": "I can't take it anymore.",
+      "tokens": 18168,
+      "url": "https://www.youtube.com/watch?v=4wAXvZfCXTg"
+    },
+    {
+      "date": null,
+      "duration_s": 2270.0,
+      "id": "yt:dOEDZdqq5m8",
+      "source": "youtube",
+      "title": "Google got forced to open up Android",
+      "tokens": 10777,
+      "url": "https://www.youtube.com/watch?v=dOEDZdqq5m8"
+    },
+    {
+      "date": "2026-03-09",
+      "duration_s": 938.0,
+      "id": "yt:1HeALnI-gVg",
+      "source": "youtube",
+      "title": "Are you f**king kidding?",
+      "tokens": 4483,
+      "url": "https://www.youtube.com/watch?v=1HeALnI-gVg"
+    },
+    {
+      "date": null,
+      "duration_s": 758.0,
+      "id": "yt:hDn8-fK3XaU",
+      "source": "youtube",
+      "title": "It's finally here.",
+      "tokens": 3782,
+      "url": "https://www.youtube.com/watch?v=hDn8-fK3XaU"
+    },
+    {
+      "date": "2026-03-06",
+      "duration_s": 2421.0,
+      "id": "yt:HD5TWE8xD7o",
+      "source": "youtube",
+      "title": "gpt-5.4 is really, really good",
+      "tokens": 11748,
+      "url": "https://www.youtube.com/watch?v=HD5TWE8xD7o"
+    },
+    {
+      "date": null,
+      "duration_s": 2272.0,
+      "id": "yt:K6CCw1DK1EQ",
+      "source": "youtube",
+      "title": "The drama never ends...",
+      "tokens": 10813,
+      "url": "https://www.youtube.com/watch?v=K6CCw1DK1EQ"
+    },
+    {
+      "date": null,
+      "duration_s": 1135.0,
+      "id": "yt:sFEDAkJy9Dc",
+      "source": "youtube",
+      "title": "I can't believe nobody's done this before...",
+      "tokens": 5116,
+      "url": "https://www.youtube.com/watch?v=sFEDAkJy9Dc"
+    },
+    {
+      "date": "2026-03-02",
+      "duration_s": 1109.0,
+      "id": "yt:h6ukrWyqOm4",
+      "source": "youtube",
+      "title": "I'm so f***ing tired of Obsidian.",
+      "tokens": 5182,
+      "url": "https://www.youtube.com/watch?v=h6ukrWyqOm4"
+    },
+    {
+      "date": "2026-02-28",
+      "duration_s": 2418.0,
+      "id": "yt:p2aea9dytpE",
+      "source": "youtube",
+      "title": "Software engineering is dead now",
+      "tokens": 11638,
+      "url": "https://www.youtube.com/watch?v=p2aea9dytpE"
+    },
+    {
+      "date": null,
+      "duration_s": 1336.0,
+      "id": "yt:MWFyApldYDA",
+      "source": "youtube",
+      "title": "Trump actually threatened Anthropic (this is bad…)",
+      "tokens": 6384,
+      "url": "https://www.youtube.com/watch?v=MWFyApldYDA"
+    },
+    {
+      "date": "2026-02-26",
+      "duration_s": 1731.0,
+      "id": "yt:h8Pz51ZEW5U",
+      "source": "youtube",
+      "title": "They cut Node.js Memory in half 👀",
+      "tokens": 8599,
+      "url": "https://www.youtube.com/watch?v=h8Pz51ZEW5U"
+    },
+    {
+      "date": "2026-02-23",
+      "duration_s": 1913.0,
+      "id": "yt:_k22WAEAfpE",
+      "source": "youtube",
+      "title": "Anthropic is lying to us.",
+      "tokens": 9093,
+      "url": "https://www.youtube.com/watch?v=_k22WAEAfpE"
+    },
+    {
+      "date": "2026-02-23",
+      "duration_s": 1756.0,
+      "id": "yt:GcNu6wrLTJc",
+      "source": "youtube",
+      "title": "Delete your CLAUDE.md (and your AGENT.md too)",
+      "tokens": 8615,
+      "url": "https://www.youtube.com/watch?v=GcNu6wrLTJc"
+    },
+    {
+      "date": null,
+      "duration_s": 1486.0,
+      "id": "yt:rncxz2XROUg",
+      "source": "youtube",
+      "title": "Gemini 3.1 Pro is the smartest model ever made",
+      "tokens": 7383,
+      "url": "https://www.youtube.com/watch?v=rncxz2XROUg"
+    },
+    {
+      "date": null,
+      "duration_s": 1801.0,
+      "id": "yt:wvt5JNUXXLM",
+      "source": "youtube",
+      "title": "The Future of TypeScript",
+      "tokens": 8796,
+      "url": "https://www.youtube.com/watch?v=wvt5JNUXXLM"
+    },
+    {
+      "date": "2026-02-19",
+      "duration_s": 2802.0,
+      "id": "yt:M-pkXr-qqII",
+      "source": "youtube",
+      "title": "We need to talk about Sonnet 4.6",
+      "tokens": 13838,
+      "url": "https://www.youtube.com/watch?v=M-pkXr-qqII"
+    },
+    {
+      "date": null,
+      "duration_s": 1508.0,
+      "id": "yt:nbB8sMmgYok",
+      "source": "youtube",
+      "title": "The end of the Clawdbot saga",
+      "tokens": 7633,
+      "url": "https://www.youtube.com/watch?v=nbB8sMmgYok"
+    },
+    {
+      "date": null,
+      "duration_s": 2234.0,
+      "id": "yt:yfxDdQo2cyI",
+      "source": "youtube",
+      "title": "Where Should You Deploy In 2026?",
+      "tokens": 10884,
+      "url": "https://www.youtube.com/watch?v=yfxDdQo2cyI"
+    },
+    {
+      "date": "2026-02-13",
+      "duration_s": 1201.0,
+      "id": "yt:DnTs_D_y1vA",
+      "source": "youtube",
+      "title": "Fumble of the decade",
+      "tokens": 6163,
+      "url": "https://www.youtube.com/watch?v=DnTs_D_y1vA"
+    },
+    {
+      "date": "2026-02-12",
+      "duration_s": 1583.0,
+      "id": "yt:vtWMgVCMsx8",
+      "source": "youtube",
+      "title": "GLM-5 is unbelievable (Opus for 20% the cost??)",
+      "tokens": 7532,
+      "url": "https://www.youtube.com/watch?v=vtWMgVCMsx8"
+    },
+    {
+      "date": null,
+      "duration_s": 1143.0,
+      "id": "yt:YVq28OTPCKw",
+      "source": "youtube",
+      "title": "Agentic Coding Has A HUGE Problem",
+      "tokens": 5495,
+      "url": "https://www.youtube.com/watch?v=YVq28OTPCKw"
+    },
+    {
+      "date": "2026-02-09",
+      "duration_s": 1769.0,
+      "id": "yt:gPcB2VdzeKo",
+      "source": "youtube",
+      "title": "Namecheap is suing their customers",
+      "tokens": 8509,
+      "url": "https://www.youtube.com/watch?v=gPcB2VdzeKo"
+    },
+    {
+      "date": null,
+      "duration_s": 2613.0,
+      "id": "yt:RYWrK2hsIB8",
+      "source": "youtube",
+      "title": "Never mind (OpenAI won again)",
+      "tokens": 13175,
+      "url": "https://www.youtube.com/watch?v=RYWrK2hsIB8"
+    },
+    {
+      "date": "2026-02-06",
+      "duration_s": 1852.0,
+      "id": "yt:YUznWuxA-jE",
+      "source": "youtube",
+      "title": "Opus 4.6 Is The Best Coding Model Ever Made*",
+      "tokens": 8725,
+      "url": "https://www.youtube.com/watch?v=YUznWuxA-jE"
+    },
+    {
+      "date": null,
+      "duration_s": 1896.0,
+      "id": "yt:f2FnYRP5kC4",
+      "source": "youtube",
+      "title": "The Best Model For Frontend Design Is...",
+      "tokens": 9040,
+      "url": "https://www.youtube.com/watch?v=f2FnYRP5kC4"
+    },
+    {
+      "date": "2026-02-03",
+      "duration_s": 1843.0,
+      "id": "yt:El6ot9rE5BU",
+      "source": "youtube",
+      "title": "I asked Sam Altman about the future of code",
+      "tokens": 8672,
+      "url": "https://www.youtube.com/watch?v=El6ot9rE5BU"
+    },
+    {
+      "date": null,
+      "duration_s": 1747.0,
+      "id": "yt:cTJbjM0T_Fs",
+      "source": "youtube",
+      "title": "Clawdbot has gone rogue (I can't believe this is real)",
+      "tokens": 8587,
+      "url": "https://www.youtube.com/watch?v=cTJbjM0T_Fs"
+    },
+    {
+      "date": "2026-01-30",
+      "duration_s": 2433.0,
+      "id": "yt:xrio-BsgkqU",
+      "source": "youtube",
+      "title": "Claude Code has a big problem",
+      "tokens": 11504,
+      "url": "https://www.youtube.com/watch?v=xrio-BsgkqU"
+    },
+    {
+      "date": null,
+      "duration_s": 2343.0,
+      "id": "yt:s5USum9JiRA",
+      "source": "youtube",
+      "title": "Kimi K2.5 might be my new favorite model...",
+      "tokens": 11257,
+      "url": "https://www.youtube.com/watch?v=s5USum9JiRA"
+    },
+    {
+      "date": "2026-01-28",
+      "duration_s": 1949.0,
+      "id": "yt:iV1EcfZSdCM",
+      "source": "youtube",
+      "title": "What’s the best programming language for AI?",
+      "tokens": 8732,
+      "url": "https://www.youtube.com/watch?v=iV1EcfZSdCM"
+    },
+    {
+      "date": null,
+      "duration_s": 2404.0,
+      "id": "yt:CL0vkl8Sxvs",
+      "source": "youtube",
+      "title": "I was wrong",
+      "tokens": 11567,
+      "url": "https://www.youtube.com/watch?v=CL0vkl8Sxvs"
+    },
+    {
+      "date": null,
+      "duration_s": 3417.0,
+      "id": "yt:w7o355LsM9I",
+      "source": "youtube",
+      "title": "Are juniors screwed? (Getting a job in a post-AI world)",
+      "tokens": 16736,
+      "url": "https://www.youtube.com/watch?v=w7o355LsM9I"
+    },
+    {
+      "date": null,
+      "duration_s": 1924.0,
+      "id": "yt:u9P3CKwtRnM",
+      "source": "youtube",
+      "title": "I don’t really use libraries anymore",
+      "tokens": 9448,
+      "url": "https://www.youtube.com/watch?v=u9P3CKwtRnM"
+    },
+    {
+      "date": "2026-01-22",
+      "duration_s": 4340.0,
+      "id": "yt:ho4pQ6pI8Rg",
+      "source": "youtube",
+      "title": "Peering into Claude's soul (I can't believe this is real...)",
+      "tokens": 20989,
+      "url": "https://www.youtube.com/watch?v=ho4pQ6pI8Rg"
+    },
+    {
+      "date": null,
+      "duration_s": 1105.0,
+      "id": "yt:J8lxHyQmcaI",
+      "source": "youtube",
+      "title": "The end of the GPU era",
+      "tokens": 5211,
+      "url": "https://www.youtube.com/watch?v=J8lxHyQmcaI"
+    },
+    {
+      "date": null,
+      "duration_s": 1239.0,
+      "id": "yt:X1Gfv7P-XRw",
+      "source": "youtube",
+      "title": "Cloudflare takes on Next.js",
+      "tokens": 6029,
+      "url": "https://www.youtube.com/watch?v=X1Gfv7P-XRw"
+    },
+    {
+      "date": "2026-01-18",
+      "duration_s": 1649.0,
+      "id": "yt:s3AWPNLeUlU",
+      "source": "youtube",
+      "title": "wtf is going on with ChatGPT?",
+      "tokens": 7769,
+      "url": "https://www.youtube.com/watch?v=s3AWPNLeUlU"
+    },
+    {
+      "date": "2026-01-17",
+      "duration_s": 1973.0,
+      "id": "yt:IcQEaopx90g",
+      "source": "youtube",
+      "title": "Claude Cowork: a small taste of AGI",
+      "tokens": 9090,
+      "url": "https://www.youtube.com/watch?v=IcQEaopx90g"
+    },
+    {
+      "date": "2026-01-16",
+      "duration_s": 1443.0,
+      "id": "yt:Yr9O6KFwbW4",
+      "source": "youtube",
+      "title": "We need to talk about Ralph",
+      "tokens": 6708,
+      "url": "https://www.youtube.com/watch?v=Yr9O6KFwbW4"
+    },
+    {
+      "date": null,
+      "duration_s": 2950.0,
+      "id": "yt:28z6OjsNsUk",
+      "source": "youtube",
+      "title": "What happens now?",
+      "tokens": 14200,
+      "url": "https://www.youtube.com/watch?v=28z6OjsNsUk"
+    },
+    {
+      "date": null,
+      "duration_s": 1306.0,
+      "id": "yt:5vp9ypOUgMw",
+      "source": "youtube",
+      "title": "Vibe Coding is For Senior Developers",
+      "tokens": 5907,
+      "url": "https://www.youtube.com/watch?v=5vp9ypOUgMw"
+    },
+    {
+      "date": null,
+      "duration_s": 2384.0,
+      "id": "yt:B6C-MWCFfAg",
+      "source": "youtube",
+      "title": "It’s time to change your database",
+      "tokens": 10848,
+      "url": "https://www.youtube.com/watch?v=B6C-MWCFfAg"
+    },
+    {
+      "date": "2026-01-11",
+      "duration_s": 1965.0,
+      "id": "yt:Z9UxjmNF7b0",
+      "source": "youtube",
+      "title": "You're falling behind. It's time to catch up.",
+      "tokens": 9110,
+      "url": "https://www.youtube.com/watch?v=Z9UxjmNF7b0"
+    },
+    {
+      "date": null,
+      "duration_s": 1465.0,
+      "id": "yt:gh6aFBnwQj4",
+      "source": "youtube",
+      "title": "Anthropic just burned so much trust...",
+      "tokens": 6780,
+      "url": "https://www.youtube.com/watch?v=gh6aFBnwQj4"
+    },
+    {
+      "date": "2026-01-08",
+      "duration_s": 1022.0,
+      "id": "yt:luhgjBrRulk",
+      "source": "youtube",
+      "title": "The Tailwind drama",
+      "tokens": 4928,
+      "url": "https://www.youtube.com/watch?v=luhgjBrRulk"
+    },
+    {
+      "date": "2026-01-07",
+      "duration_s": 3149.0,
+      "id": "yt:Sc5ca-VJdxY",
+      "source": "youtube",
+      "title": "I moved off of Next.js",
+      "tokens": 14156,
+      "url": "https://www.youtube.com/watch?v=Sc5ca-VJdxY"
+    },
+    {
+      "date": null,
+      "duration_s": 1941.0,
+      "id": "yt:-5LfRL82Jck",
+      "source": "youtube",
+      "title": "I’m addicted to Claude Code (i get it now)",
+      "tokens": 8553,
+      "url": "https://www.youtube.com/watch?v=-5LfRL82Jck"
+    },
+    {
+      "date": null,
+      "duration_s": 1648.0,
+      "id": "yt:xBM307YwVRw",
+      "source": "youtube",
+      "title": "I can't believe he was right.",
+      "tokens": 7581,
+      "url": "https://www.youtube.com/watch?v=xBM307YwVRw"
+    },
+    {
+      "date": "2026-01-02",
+      "duration_s": 2820.0,
+      "id": "yt:Ge8LoXfJJdA",
+      "source": "youtube",
+      "title": "2025: The year I stopped writing code",
+      "tokens": 12805,
+      "url": "https://www.youtube.com/watch?v=Ge8LoXfJJdA"
+    },
+    {
+      "date": "2025-12-29",
+      "duration_s": 2035.0,
+      "id": "yt:_nxbZgZysT4",
+      "source": "youtube",
+      "title": "OpenAI: Trapped in 2nd place",
+      "tokens": 9106,
+      "url": "https://www.youtube.com/watch?v=_nxbZgZysT4"
+    },
+    {
+      "date": null,
+      "duration_s": 2366.0,
+      "id": "yt:iG4AGQqbA6I",
+      "source": "youtube",
+      "title": "It was a wild year for CSS",
+      "tokens": 9942,
+      "url": "https://www.youtube.com/watch?v=iG4AGQqbA6I"
+    },
+    {
+      "date": "2025-12-26",
+      "duration_s": 1881.0,
+      "id": "yt:4AyM_3SK31w",
+      "source": "youtube",
+      "title": "I think I'm addicted to Opus 4.5...",
+      "tokens": 8566,
+      "url": "https://www.youtube.com/watch?v=4AyM_3SK31w"
+    },
+    {
+      "date": null,
+      "duration_s": 2740.0,
+      "id": "yt:3_71Nog8JZw",
+      "source": "youtube",
+      "title": "Reflecting on AI in 2025",
+      "tokens": 12460,
+      "url": "https://www.youtube.com/watch?v=3_71Nog8JZw"
+    },
+    {
+      "date": "2025-12-19",
+      "duration_s": 1696.0,
+      "id": "yt:1_P1K9i1Oq0",
+      "source": "youtube",
+      "title": "Cursor just started their war on GitHub",
+      "tokens": 8279,
+      "url": "https://www.youtube.com/watch?v=1_P1K9i1Oq0"
+    },
+    {
+      "date": "2025-12-18",
+      "duration_s": 1633.0,
+      "id": "yt:0kCn2f6ngAs",
+      "source": "youtube",
+      "title": "I think Firefox hates their users",
+      "tokens": 7287,
+      "url": "https://www.youtube.com/watch?v=0kCn2f6ngAs"
+    },
+    {
+      "date": "2025-12-18",
+      "duration_s": 2263.0,
+      "id": "yt:rddX4GEeyvE",
+      "source": "youtube",
+      "title": "Gemini Flash 3 is my new favorite model (yes really)",
+      "tokens": 10257,
+      "url": "https://www.youtube.com/watch?v=rddX4GEeyvE"
+    }
+  ],
+  "generated_at": "1797420298",
+  "mind_changes": [
+    {
+      "after": {
+        "episode_date": "2026-11-20",
+        "episode_id": "yt:HQlk9RGx2dk",
+        "episode_title": "Where was Google hiding this?",
+        "match_ratio": 1.0,
+        "quote": "This is a really good release and has fundamentally changed my tone around DeepMind and Google.",
+        "t": 100.2,
+        "time_url": "https://www.youtube.com/watch?v=HQlk9RGx2dk&t=100s",
+        "verified": true
+      },
+      "before": {
+        "episode_date": "2026-11-13",
+        "episode_id": "yt:5BrgFY5jIn4",
+        "episode_title": "It’s so much worse than I thought…",
+        "match_ratio": 1.0,
+        "quote": "I cannot respect the engineering opinions of anyone who thinks this model is usable for real-world engineering work",
+        "t": 226.792,
+        "time_url": "https://www.youtube.com/watch?v=5BrgFY5jIn4&t=226s",
+        "verified": true
+      },
+      "person": "Theo",
+      "summary": "A week after calling Google's coding model unusable for serious engineering work, he called the next Gemini release a generational leap and said it changed his view of DeepMind and Google.",
+      "topic": "Google DeepMind's coding models"
+    },
+    {
+      "after": {
+        "episode_date": "2026-11-22",
+        "episode_id": "yt:B2rFx4Fy1us",
+        "episode_title": "If you like Open Models, I'm sorry",
+        "match_ratio": 1.0,
+        "quote": "I have fully stopped betting on good open weight models because I do not think we will get them to the level that we need today.",
+        "t": 176.792,
+        "time_url": "https://www.youtube.com/watch?v=B2rFx4Fy1us&t=176s",
+        "verified": true
+      },
+      "before": {
+        "episode_date": "2026-01-02",
+        "episode_id": "yt:Ge8LoXfJJdA",
+        "episode_title": "2025: The year I stopped writing code",
+        "match_ratio": 1.0,
+        "quote": "I love the open weight models. I don't want to die because these companies are subsidizing thousands of dollars of inference for 200 bucks a month.",
+        "t": 1331.84,
+        "time_url": "https://www.youtube.com/watch?v=Ge8LoXfJJdA&t=1331s",
+        "verified": true
+      },
+      "person": "Theo",
+      "summary": "At the start of 2026 he championed open weight models as the future; by November he argued the closed labs had pulled irreversibly ahead on compute, distillation and self-improvement, and stopped betting on open weights.",
+      "topic": "The viability of open weight models"
+    },
+    {
+      "after": {
+        "episode_date": "2026-06-17",
+        "episode_id": "yt:FDxW2bfBOWE",
+        "episode_title": "I hated making this video...",
+        "match_ratio": 1.0,
+        "quote": "We're going to do a video about the good parts of Claude Code.",
+        "t": 34.28,
+        "time_url": "https://www.youtube.com/watch?v=FDxW2bfBOWE&t=34s",
+        "verified": true
+      },
+      "before": {
+        "episode_date": "2026-04-05",
+        "episode_id": "yt:stZr6U_7S90",
+        "episode_title": "Claude Code is unusable now",
+        "match_ratio": 1.0,
+        "quote": "I would go as far as to say that for my use cases, Claude Code is no longer usable.",
+        "t": 11.4,
+        "time_url": "https://www.youtube.com/watch?v=stZr6U_7S90&t=11s",
+        "verified": true
+      },
+      "person": "Theo",
+      "summary": "In April he declared Claude Code unusable for his work after subscription and harness changes; two months later he made a video praising specific things it does better than other harnesses.",
+      "topic": "Whether Claude Code is usable"
+    }
+  ],
+  "phantom_debates": [
+    {
+      "a": {
+        "episode_date": "",
+        "episode_id": "yt:tc8GNdrhozA",
+        "episode_title": "I can't believe Pewdiepie made this",
+        "match_ratio": 1.0,
+        "quote": "The whole point of Odysseus is to make it easier to run your own local AI",
+        "t": 526.937,
+        "time_url": "https://www.youtube.com/watch?v=tc8GNdrhozA&t=526s",
+        "verified": true
+      },
+      "b": {
+        "episode_date": "2026-07-07",
+        "episode_id": "yt:wnfxSxP8pGs",
+        "episode_title": "I need to rant about local models",
+        "match_ratio": 1.0,
+        "quote": "I think the local model thing is really overrated and dumb.",
+        "t": 108.96,
+        "time_url": "https://www.youtube.com/watch?v=wnfxSxP8pGs&t=108s",
+        "verified": true
+      },
+      "summary": "PewDiePie treats running your own local AI as the goal worth building toward, while Theo argues local models are overrated and impractical at real frontier quality; neither engages the other's case.",
+      "topic": "Whether running AI locally is the future"
+    },
+    {
+      "a": {
+        "episode_date": "2026-07-28",
+        "episode_id": "yt:Y8cY1DEURtE",
+        "episode_title": "Codeberg, are you serious?!?",
+        "match_ratio": 1.0,
+        "quote": "not only has not been written by anyone, but it's also not maintained by anyone",
+        "t": 1729.04,
+        "time_url": "https://www.youtube.com/watch?v=Y8cY1DEURtE&t=1729s",
+        "verified": true
+      },
+      "b": {
+        "episode_date": "2026-07-22",
+        "episode_id": "yt:434cG4g5KLE",
+        "episode_title": "Write Code You Will Never Read Again",
+        "match_ratio": 1.0,
+        "quote": "The reality is that code is way cheaper now. You should be generating more code than you were before because code is so goddamn cheap.",
+        "t": 508.76,
+        "time_url": "https://www.youtube.com/watch?v=434cG4g5KLE&t=508s",
+        "verified": true
+      },
+      "summary": "The Codeberg article argues that LLM-driven single-use code is unmaintained clutter that burdens the commons, while Theo argues cheap code means you should generate far more of it, including code you will never read; neither addresses the other's argument.",
+      "topic": "The value of disposable, AI-written code"
+    }
+  ],
+  "rag": {
+    "avg_quote_recall": 0.5475274324417114,
+    "chunk_chars": 1200,
+    "corpus_tokens_retrieved_per_query": 281,
+    "episode_hit_rate": 0.2857142984867096,
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "provider": "openrouter",
+    "queries": [
+      {
+        "answer": "Yes, Theo has significantly changed their position on Google DeepMind's coding models—from strongly critical to surprisingly positive about a specific release.\n\n**Before (Critical) — Episode `yt:23BtT8P7rCA`**\n- \"size of Google's code base has nothing to do at all with the training data. And I really disagree with Yuchen thinking that would give them any success. That's been proven to not be the case. Having a lot of code does not make you good at making coding models.\"\n- \"Google's whole pipeline was not built for any of this. First and foremost, it's important to understand that DeepMind is at its core a heavy research group. The science of baking the world's knowledge into these weights that can answer any question is really exciting to the team. It seems like getting slightly better at code is less exciting to that same team, which means they just haven't built the [pipeline].\"\n- \"Google has",
+        "kind": "mind_change",
+        "prompt_tokens": 2311,
+        "question": "Has Theo changed their position on \"Google DeepMind's coding models\"? Quote their before and after statements and name the episodes.",
+        "quote_recall": 0.7333333492279053,
+        "retrieved_same_episode": true,
+        "right_episode": false,
+        "target_episode": "yt:HQlk9RGx2dk",
+        "target_quote": "This is a really good release and has fundamentally changed my tone around DeepMind and Google."
+      },
+      {
+        "answer": "Based on the retrieved transcripts, Theo has shifted from being an enthusiastic advocate for open weight models to expressing deep skepticism about their real-world viability and adoption. Here are the contrasting positions:\n\n**Before (Enthusiastic Support)**  \n*Episode: `yt:wnfxSxP8pGs`*  \n> \"I really hope someone clips this part and shows it to you because **I love open weight models. I built T3 chat because of how much I love the deep seek line of open weight models. I am a huge fan of",
+        "kind": "mind_change",
+        "prompt_tokens": 2161,
+        "question": "Has Theo changed their position on \"The viability of open weight models\"? Quote their before and after statements and name the episodes.",
+        "quote_recall": 0.2916666567325592,
+        "retrieved_same_episode": true,
+        "right_episode": false,
+        "target_episode": "yt:B2rFx4Fy1us",
+        "target_quote": "I have fully stopped betting on good open weight models because I do not think we will get them to the level that we need today."
+      },
+      {
+        "answer": "Based on the retrieved transcript chunks, I **cannot find a clear \"before and after\" change in Theo's own position on whether Claude Code is usable**. The chunks contain:\n\n1. **Boris's statement (not Theo's)** about past Claude Code usability — from episode **yt:Ge8LoXfJJdA**:\n> \"And so honestly for a long time Claude code was not a great",
+        "kind": "mind_change",
+        "prompt_tokens": 2261,
+        "question": "Has Theo changed their position on \"Whether Claude Code is usable\"? Quote their before and after statements and name the episodes.",
+        "quote_recall": 0.3076923191547394,
+        "retrieved_same_episode": false,
+        "right_episode": false,
+        "target_episode": "yt:FDxW2bfBOWE",
+        "target_quote": "We're going to do a video about the good parts of Claude Code."
+      },
+      {
+        "answer": "Based on the retrieved transcript, the prediction was made in episode **yt:P7bxbDSnZRM**:\n\n> \"I do think we are now at the point where we're going to start seeing real games where the vast majority of everything was created via AI like I would guess **by the end of the year we'll have our first top 20 indie game on Steam that was built entirely with AI**\"\n\nThe speaker predicted that by the end of the year (relative to that episode's recording), a game built entirely with AI would reach Steam's top 20 indie games.\n\n**Regarding revisiting:** None of the other retrieved chunks (yt:dOEDZdqq5m8, yt:zqOrriq20Tc, yt:4wAXvZfCXTg, yt:VDPMXSAxiWk, yt:Ge8LoXfJJdA, yt:yfxDdQo2cyI) mention this prediction or revisit it. The other episodes discuss topics like Fortnite/Epic Games, Apple App Store fees, Google AI, Uber's AI costs, AI coding tools, iOS UI changes, and hosting platforms—but not this specific AI game prediction.",
+        "kind": "abandoned_prediction",
+        "prompt_tokens": 2269,
+        "question": "What did they predict about \"An AI-built indie game will reach Steam's top 20 within the year\", and was it ever revisited?",
+        "quote_recall": 1.0,
+        "retrieved_same_episode": true,
+        "right_episode": true,
+        "target_episode": "yt:P7bxbDSnZRM",
+        "target_quote": "we'll have our first top 20 indie game on Steam that was built entirely with AI"
+      },
+      {
+        "answer": "Based on the retrieved chunks, the prediction appears in **episode_id=yt:NBCM_ZoWZo8**:\n\n> \"And remember, intelligence gets four to five times cheaper a month right now, which means that **around this time next year, loops like this are going to be pretty cheap except for the compute that they're running on**.\"\n\nThis statement predicts that agent loops (referred to as \"loops like this\") will become cheap within roughly a year, driven by the rapid cost decline of intelligence (~4–5× cheaper per month).\n\n**Revisit status:** None of the other retrieved chunks mention or revisit this specific prediction. The other episodes discuss topics such as Ralph loops (yt:Yr9O6KFwbW4), model evaluations, coding productivity, and recursive intelligence, but they do not reference or follow up on the \"cheap within a year\" claim from yt:NBCM_ZoWZo8.",
+        "kind": "abandoned_prediction",
+        "prompt_tokens": 2217,
+        "question": "What did they predict about \"Agent loops will become cheap within a year\", and was it ever revisited?",
+        "quote_recall": 1.0,
+        "retrieved_same_episode": true,
+        "right_episode": true,
+        "target_episode": "yt:NBCM_ZoWZo8",
+        "target_quote": "loops like this are going to be pretty cheap except for the compute that they're running on"
+      },
+      {
+        "answer": "Based on the retrieved transcript chunks, I cannot identify two episodes that argue opposite sides of \"Whether running AI locally is the future.\" \n\nThe chunks discuss various topics—build caching (yt:23BtT8P7rCA), engineering mental models (yt:5KvY8CnBB3w), AI safety debates (yt:DlNTmbARUTA), vibe coding (yt:lNVa33qUzZ8), local vs. cloud development environments (yt:YVq28OTPCKw), AI code review (yt:TFCDWrEBaFM), and running agent VMs locally (yt:NBCM_ZoWZo8)—but none present a clear opposing debate on whether running AI locally is the future.\n\nThe closest relevant chunk is yt:YVq28OTPCKw, which expresses a preference for running code locally (\"when I'm running locally, I'm actually going to play with the code... more thorough and detailed when it's on my machine\"), but no retrieved chunk argues the opposite position that cloud/remote AI is the future.",
+        "kind": "phantom_debate",
+        "prompt_tokens": 2230,
+        "question": "Which episodes argue opposite sides of \"Whether running AI locally is the future\"? Quote both.",
+        "quote_recall": 0.5,
+        "retrieved_same_episode": false,
+        "right_episode": false,
+        "target_episode": "yt:tc8GNdrhozA",
+        "target_quote": "The whole point of Odysseus is to make it easier to run your own local AI"
+      },
+      {
+        "answer": "Based on the retrieved chunks, two episodes argue opposite sides of this debate:\n\n**Argu",
+        "kind": "phantom_debate",
+        "prompt_tokens": 2150,
+        "question": "Which episodes argue opposite sides of \"The value of disposable, AI-written code\"? Quote both.",
+        "quote_recall": 0.0,
+        "retrieved_same_episode": true,
+        "right_episode": false,
+        "target_episode": "yt:Y8cY1DEURtE",
+        "target_quote": "not only has not been written by anyone, but it's also not maintained by anyone"
+      }
+    ],
+    "quote_hit_rate": 0.4285714328289032,
+    "top_k": 8
+  },
+  "run": {
+    "bundle_tokens": 2128135,
+    "completion_tokens": 20770,
+    "elapsed_ms": 378841,
+    "episodes_in_context": 213,
+    "model": "subq-savant-1.4",
+    "prompt_tokens": 2092819,
+    "provider": "subq",
+    "requests": 1
+  },
+  "show": "Theo - t3.gg",
+  "verification": {
+    "rejected": 0,
+    "total": 12,
+    "verified": 12
+  }
+}

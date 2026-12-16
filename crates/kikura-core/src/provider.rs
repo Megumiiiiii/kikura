@@ -153,6 +153,12 @@ impl Provider {
                 env_first(&["OPENROUTER_API_KEY"]).ok_or_else(|| anyhow!("missing OPENROUTER_API_KEY"))?,
                 "google/gemini-2.5-flash".to_string(),
             ),
+            "gemini-app" => (
+                env_first(&["KIKURA_GEMINI_BASE_URL"]).unwrap_or_else(|| "http://127.0.0.1:18989/v1".into()),
+                env_first(&["MCP_GEMINI_APP_API_KEY"])
+                    .ok_or_else(|| anyhow!("missing MCP_GEMINI_APP_API_KEY"))?,
+                "gemini-neon".to_string(),
+            ),
             "custom" => (
                 env_first(&["KIKURA_BASE_URL"]).ok_or_else(|| anyhow!("missing KIKURA_BASE_URL"))?,
                 env_first(&["KIKURA_API_KEY"]).ok_or_else(|| anyhow!("missing KIKURA_API_KEY"))?,
@@ -189,6 +195,9 @@ impl Provider {
             if self.name == "openrouter" {
                 body["reasoning"] = serde_json::json!({ "effort": r });
             }
+        }
+        if std::env::var("KIKURA_STREAM").ok().as_deref() == Some("1") {
+            return self.chat_stream(body);
         }
         let url = format!("{}/chat/completions", self.base_url);
         let agent = ureq::AgentBuilder::new()
@@ -243,6 +252,73 @@ impl Provider {
             ));
         }
         Ok(ChatOutcome { content, prompt_tokens: pt, completion_tokens: ct })
+    }
+
+    /// SSE streaming variant (`stream: true`), keeps the connection alive while
+    /// a multi-million-token request is thinking.
+    fn chat_stream(&self, mut body: serde_json::Value) -> Result<ChatOutcome> {
+        use std::io::BufRead;
+        body["stream"] = serde_json::json!(true);
+        body["stream_options"] = serde_json::json!({ "include_usage": true });
+        let url = format!("{}/chat/completions", self.base_url);
+        let agent = ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_secs(30))
+            .timeout_read(Duration::from_secs(7200))
+            .timeout_write(Duration::from_secs(120))
+            .build();
+        let mut req = agent.post(&url).set("Authorization", &format!("Bearer {}", self.api_key));
+        if self.name == "openrouter" {
+            req = req.set("HTTP-Referer", "https://github.com/Megumiiiiii/kikura").set("X-Title", "Kikura");
+        }
+        let resp = match req.send_json(&body) {
+            Ok(r) => r,
+            Err(ureq::Error::Status(code, r)) => {
+                let text = r.into_string().unwrap_or_default();
+                return Err(anyhow!("provider {url} returned HTTP {code}: {}", truncate(&text, 800)));
+            }
+            Err(e) => return Err(anyhow!("provider {url} transport error: {e}")),
+        };
+        let reader = std::io::BufReader::new(resp.into_reader());
+        let mut content = String::new();
+        let mut prompt_tokens = 0u64;
+        let mut completion_tokens = 0u64;
+        for line in reader.lines() {
+            let line = line.context("stream read failed")?;
+            let Some(data) = line.strip_prefix("data:") else { continue };
+            let data = data.trim();
+            if data.is_empty() {
+                continue;
+            }
+            if data == "[DONE]" {
+                break;
+            }
+            let v: serde_json::Value = match serde_json::from_str(data) {
+                Ok(v) => v,
+                Err(_) => continue,
+            };
+            if let Some(err) = v.get("error") {
+                return Err(anyhow!("stream error: {err}"));
+            }
+            if let Some(ch) = v["choices"].get(0) {
+                if let Some(s) = ch["delta"]["content"].as_str() {
+                    content.push_str(s);
+                }
+            }
+            if let Some(u) = v.get("usage") {
+                if let Some(p) = u["prompt_tokens"].as_u64() {
+                    prompt_tokens = p;
+                }
+                if let Some(c) = u["completion_tokens"].as_u64() {
+                    completion_tokens = c;
+                }
+            }
+        }
+        if content.trim().is_empty() || content.trim() == "null" {
+            return Err(anyhow!(
+                "empty streamed content (completion_tokens={completion_tokens}); raise max_tokens"
+            ));
+        }
+        Ok(ChatOutcome { content, prompt_tokens, completion_tokens })
     }
 }
 

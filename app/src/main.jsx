@@ -26,10 +26,10 @@ function Verdict({ c }) {
   );
 }
 
-function Cite({ label, c }) {
+function Cite({ label, c, tone }) {
   if (!c) return null;
   return (
-    <div className="quote">
+    <div className={`quote${tone ? " " + tone : ""}`}>
       <div className="label">{label}</div>
       <p>“{c.quote}”</p>
       <div className="meta">
@@ -44,6 +44,7 @@ function Cite({ label, c }) {
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "36ch" }}>
           {c.episode_title || c.episode_id}
         </span>
+        {c.episode_date ? <span>· {c.episode_date}</span> : null}
       </div>
     </div>
   );
@@ -54,9 +55,9 @@ function MindCard({ m }) {
     <div className="card">
       <h3>{m.topic}</h3>
       <div className="who">{m.person}</div>
-      <Cite label="Before" c={m.before} />
+      <Cite label="Before" c={m.before} tone="before" />
       <div className="arrow">↓</div>
-      <Cite label="After" c={m.after} />
+      <Cite label="After" c={m.after} tone="after" />
       {m.summary && <p className="summary">{m.summary}</p>}
     </div>
   );
@@ -227,7 +228,7 @@ function App() {
           <span className="chip strong">
             {data.archive.episodes} episodes · {data.archive.hours}h
           </span>
-          <span className="chip">{data.archive.tokens.toLocaleString()} tokens</span>
+          <span className="chip">{data.archive.tokens.toLocaleString()} archive tokens</span>
           <span className="chip">
             {data.archive.date_from} → {data.archive.date_to}
           </span>
@@ -244,7 +245,7 @@ function App() {
             <b>{(data.run.prompt_tokens || data.run.bundle_tokens).toLocaleString()}</b> prompt tokens
           </span>
           <span>
-            <b>{(data.run.elapsed_ms / 1000).toFixed(1)}s</b>
+            <b>{(data.run.elapsed_ms / 1000).toFixed(1)}s</b> wall
           </span>
         </div>
       </div>
