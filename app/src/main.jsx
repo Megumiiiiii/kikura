@@ -42,6 +42,14 @@ function pct(x) {
   return `${Math.round((x || 0) * 100)}%`;
 }
 
+function fmtNum(n) {
+  return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function normNums(s) {
+  return String(s || "").replace(/(\d),(\d{3})\b/g, "$1.$2");
+}
+
 function fmtWall(ms) {
   const s = (ms || 0) / 1000;
   const total = Math.round(s);
@@ -142,7 +150,7 @@ function RagPanel({ data }) {
       <div className="card">
         <h3>One request vs. chunked RAG</h3>
         <div className="who">
-          Same archive, same questions. Savant sees everything in one pass ({data.archive.tokens.toLocaleString()} tokens);
+          Same archive, same questions. Savant sees everything in one pass ({fmtNum(data.archive.tokens)} tokens);
           the baseline retrieves the top {rag.top_k} chunks of ~{rag.chunk_chars} chars with BM25 and answers from those with {rag.model}.
         </div>
         <div className="metrics">
@@ -219,14 +227,15 @@ function SummaryPanel({ data }) {
       {sum.overview && (
         <div className="card">
           <h3>Archive summary</h3>
-          <div className="who">One gist per episode · newest first</div>
-          <p className={`summary summarytext${open ? "" : " clamp"}`}>{sum.overview}</p>
+          <div className="who">Editorial overview of the whole archive</div>
+          <p className={`summary summarytext${open ? "" : " clamp"}`}>{normNums(sum.overview)}</p>
           <button className={`morebtn${open ? " open" : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
             {open ? "Show less" : "Show more"}
             <IconChevron />
           </button>
         </div>
       )}
+      <div className="eplabel">Episode summaries · one line per episode · newest first</div>
       <div className="filter">
         <div className="search">
           <IconSearch />
@@ -253,7 +262,7 @@ function SummaryPanel({ data }) {
               )}
               <span className="epmeta">{e.date || ""}</span>
             </div>
-            <p className="summary">{e.summary}</p>
+            <p className="summary">{normNums(e.summary)}</p>
           </div>
         ))
       ) : (
@@ -339,7 +348,7 @@ function App() {
           <span className="chip strong">
             {data.archive.episodes} episodes · {data.archive.hours}h
           </span>
-          <span className="chip">{data.archive.tokens.toLocaleString()} archive tokens</span>
+          <span className="chip">{fmtNum(data.archive.tokens)} archive tokens</span>
           <span className="chip">
             {data.archive.date_from} → {data.archive.date_to}
           </span>
@@ -353,7 +362,7 @@ function App() {
             <b>{data.run.requests}</b> Savant request{data.run.requests > 1 ? "s" : ""}
           </span>
           <span>
-            <b>{(data.run.prompt_tokens || data.run.bundle_tokens).toLocaleString()}</b> prompt tokens
+            <b>{fmtNum(data.run.prompt_tokens || data.run.bundle_tokens)}</b> prompt tokens
           </span>
           <span>
             <b>{fmtWall(data.run.elapsed_ms)}</b> wall
