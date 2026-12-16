@@ -212,6 +212,7 @@ function SummaryPanel({ data }) {
   const eps = sum.episodes || [];
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  const [limit, setLimit] = useState(48);
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (!needle) return eps;
@@ -222,6 +223,8 @@ function SummaryPanel({ data }) {
         (e.date || "").includes(needle)
     );
   }, [q, eps]);
+  const isSearch = q.trim().length > 0;
+  const shown = isSearch ? filtered : filtered.slice(0, limit);
   return (
     <>
       {sum.overview && (
@@ -247,10 +250,11 @@ function SummaryPanel({ data }) {
             aria-label="Search episode summaries"
           />
         </div>
-        <span className="cnt">{filtered.length}/{eps.length}</span>
+        <span className="cnt">{shown.length} of {eps.length}</span>
       </div>
-      {filtered.length ? (
-        filtered.map((e) => (
+      {shown.length ? (
+        <>
+        {shown.map((e) => (
           <div className="card ep" key={e.episode_id}>
             <div className="ephead">
               {e.url ? (
@@ -264,7 +268,13 @@ function SummaryPanel({ data }) {
             </div>
             <p className="summary">{normNums(e.summary)}</p>
           </div>
-        ))
+        ))}
+        {!isSearch && shown.length < filtered.length && (
+          <button className="morebtn showall" onClick={() => setLimit(eps.length)}>
+            Show all {eps.length} episodes <IconChevron />
+          </button>
+        )}
+        </>
       ) : (
         <div className="empty">No episodes match “{q}”.</div>
       )}
@@ -287,6 +297,22 @@ function App() {
       })
       .then(setData)
       .catch((e) => setErr(String(e)));
+  }, []);
+
+  useEffect(() => {
+    let t;
+    const root = document.documentElement;
+    const onScroll = () => {
+      root.classList.add("is-scrolling");
+      clearTimeout(t);
+      t = setTimeout(() => root.classList.remove("is-scrolling"), 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(t);
+      root.classList.remove("is-scrolling");
+    };
   }, []);
 
   const counts = useMemo(
