@@ -1,0 +1,10 @@
+/target
+/data
+/crates
+/desktop
+/docs
+/tools
+app/node_modules
+app/dist
+.env
+*.log
