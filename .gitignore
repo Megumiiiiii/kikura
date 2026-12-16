@@ -2,6 +2,7 @@
 node_modules
 dist
 .env
+.vercel
 *.log
 .DS_Store
 # local archives / transcripts / bundles / reports (large + copyrighted)

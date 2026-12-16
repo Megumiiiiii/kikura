@@ -137,7 +137,7 @@ function RagPanel({ data }) {
             </div>
           </div>
           <div className="metric">
-            <div className="k">RAG episode hit</div>
+            <div className="k">RAG episode hits</div>
             <div className="v">{pct(rag.episode_hit_rate)}</div>
             <div className="d">named the right episode</div>
             <div className="bar">
@@ -252,7 +252,14 @@ function App() {
 
       <div className="tabs">
         {TABS.map((t) => (
-          <button key={t} className={`tab${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>
+          <button
+            key={t}
+            className={`tab${tab === t ? " active" : ""}`}
+            onClick={(e) => {
+              setTab(t);
+              e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+            }}
+          >
             {labels[t]}
             <span className="n">{counts[t]}</span>
           </button>
