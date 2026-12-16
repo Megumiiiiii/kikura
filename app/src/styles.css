@@ -260,7 +260,8 @@ a { color: var(--accent); text-decoration: none; }
 .tabs {
   display: flex; gap: 8px;
   margin: 16px -16px 14px;
-  padding: 4px 48px 6px 16px;
+  padding: 4px 78px 6px 16px;
+  scroll-padding-right: 78px;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
