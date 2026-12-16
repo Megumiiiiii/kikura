@@ -290,7 +290,8 @@ function App() {
       {tab === "rag" && <RagPanel data={data} />}
 
       <div className="footer">
-        Kikura · built with SubQ Savant (4M-token context) · every quote verified deterministically · AGPL-3.0
+        <img className="mark" src="./kikura-mark.svg" alt="" width="16" height="16" />
+        <span>© 2026 Kikura · AGPL-3.0 licensed</span>
       </div>
     </div>
   );
