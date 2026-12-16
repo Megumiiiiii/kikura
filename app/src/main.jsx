@@ -15,6 +15,12 @@ function pct(x) {
   return `${Math.round((x || 0) * 100)}%`;
 }
 
+function fmtWall(ms) {
+  const s = (ms || 0) / 1000;
+  if (s >= 120) return `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
+  return `${s.toFixed(1)}s`;
+}
+
 function Verdict({ c }) {
   if (!c) return null;
   const ok = c.verified;
@@ -111,7 +117,7 @@ function RagPanel({ data }) {
         </div>
         <div className="metrics">
           <div className="metric">
-            <div className="k">Savant 1-shot</div>
+            <div className="k">Savant whole-archive</div>
             <div className="v">{pct(savantRate)}</div>
             <div className="d">
               {verified}/{total} quotes verbatim
@@ -163,12 +169,72 @@ function RagPanel({ data }) {
   );
 }
 
-const TABS = ["mind_changes", "abandoned_predictions", "phantom_debates", "rag"];
+function SummaryPanel({ data }) {
+  const sum = data.summary || {};
+  const eps = sum.episodes || [];
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    if (!needle) return eps;
+    return eps.filter(
+      (e) =>
+        (e.title || "").toLowerCase().includes(needle) ||
+        (e.summary || "").toLowerCase().includes(needle) ||
+        (e.date || "").includes(needle)
+    );
+  }, [q, eps]);
+  return (
+    <>
+      {sum.overview && (
+        <div className="card">
+          <h3>Archive summary</h3>
+          <div className="who">{eps.length} episodes · {data.archive.date_from} → {data.archive.date_to}</div>
+          <p className={`summary summarytext${open ? "" : " clamp"}`}>{sum.overview}</p>
+          <button className="morebtn" onClick={() => setOpen((v) => !v)}>
+            {open ? "Show less ↑" : "Show more ↓"}
+          </button>
+        </div>
+      )}
+      <div className="filter">
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={`Search ${eps.length} episode summaries…`}
+          aria-label="Search episode summaries"
+        />
+        <span className="cnt">{filtered.length}/{eps.length}</span>
+      </div>
+      {filtered.length ? (
+        filtered.map((e) => (
+          <div className="card ep" key={e.episode_id}>
+            <div className="ephead">
+              {e.url ? (
+                <a href={e.url} target="_blank" rel="noreferrer">
+                  {e.title || e.episode_id}
+                </a>
+              ) : (
+                <span>{e.title || e.episode_id}</span>
+              )}
+              <span className="epmeta">{e.date || ""}</span>
+            </div>
+            <p className="summary">{e.summary}</p>
+          </div>
+        ))
+      ) : (
+        <div className="empty">No episodes match “{q}”.</div>
+      )}
+    </>
+  );
+}
+
+const TABS = ["summary", "mind_changes", "abandoned_predictions", "phantom_debates", "rag"];
 
 function App() {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(null);
-  const [tab, setTab] = useState("mind_changes");
+  const [tab, setTab] = useState("summary");
 
   useEffect(() => {
     fetch("./showcase.json")
@@ -182,6 +248,7 @@ function App() {
 
   const counts = useMemo(
     () => ({
+      summary: data?.summary?.episodes?.length || 0,
       mind_changes: data?.mind_changes?.length || 0,
       abandoned_predictions: data?.abandoned_predictions?.length || 0,
       phantom_debates: data?.phantom_debates?.length || 0,
@@ -206,6 +273,7 @@ function App() {
   }
 
   const labels = {
+    summary: "Summary",
     mind_changes: "Mind changes",
     abandoned_predictions: "Abandoned predictions",
     phantom_debates: "Phantom debates",
@@ -223,7 +291,7 @@ function App() {
 
       <div className="hero">
         <h1>{data.show}</h1>
-        <div className="sub">Every episode in one request. No chunking. No RAG. Every quote verified.</div>
+        <div className="sub">Whole archive in context. No RAG. Every quote verified.</div>
         <div className="chips">
           <span className="chip strong">
             {data.archive.episodes} episodes · {data.archive.hours}h
@@ -239,13 +307,13 @@ function App() {
             <b>{data.run.model}</b> via {data.run.provider}
           </span>
           <span>
-            <b>{data.run.requests}</b> request
+            <b>{data.run.requests}</b> Savant request{data.run.requests > 1 ? "s" : ""}
           </span>
           <span>
             <b>{(data.run.prompt_tokens || data.run.bundle_tokens).toLocaleString()}</b> prompt tokens
           </span>
           <span>
-            <b>{(data.run.elapsed_ms / 1000).toFixed(1)}s</b> wall
+            <b>{fmtWall(data.run.elapsed_ms)}</b> wall
           </span>
         </div>
       </div>
@@ -265,6 +333,8 @@ function App() {
           </button>
         ))}
       </div>
+
+      {tab === "summary" && <SummaryPanel data={data} />}
 
       {tab === "mind_changes" &&
         (data.mind_changes.length ? (

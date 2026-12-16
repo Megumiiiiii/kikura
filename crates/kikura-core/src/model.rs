@@ -121,8 +121,42 @@ pub struct AbandonedPrediction {
     pub summary: String,
 }
 
+/// One short per-episode gist in the archive summary section.
+/// Deserializes from either `["yt:id", "gist"]` (compact model output) or
+/// `{"episode_id": "...", "summary": "..."}`.
+#[derive(Serialize, Clone, Debug)]
+pub struct EpisodeSummary {
+    pub episode_id: String,
+    pub summary: String,
+}
+
+impl<'de> Deserialize<'de> for EpisodeSummary {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        use serde::de::Error;
+        let v = serde_json::Value::deserialize(d)?;
+        if let Some(arr) = v.as_array() {
+            if arr.len() >= 2 {
+                let id = arr[0].as_str().ok_or_else(|| D::Error::custom("episode id must be a string"))?;
+                let sum = arr[1].as_str().ok_or_else(|| D::Error::custom("summary must be a string"))?;
+                return Ok(EpisodeSummary { episode_id: id.to_string(), summary: sum.to_string() });
+            }
+            return Err(D::Error::custom("episode summary array needs 2 items"));
+        }
+        if let Some(obj) = v.as_object() {
+            let id = obj.get("episode_id").and_then(|x| x.as_str()).ok_or_else(|| D::Error::custom("missing episode_id"))?;
+            let sum = obj.get("summary").and_then(|x| x.as_str()).ok_or_else(|| D::Error::custom("missing summary"))?;
+            return Ok(EpisodeSummary { episode_id: id.to_string(), summary: sum.to_string() });
+        }
+        Err(D::Error::custom("episode summary must be [id, gist] or {episode_id, summary}"))
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 pub struct Findings {
+    #[serde(default)]
+    pub archive_summary: String,
+    #[serde(default)]
+    pub episode_summaries: Vec<EpisodeSummary>,
     #[serde(default)]
     pub mind_changes: Vec<MindChange>,
     #[serde(default)]
@@ -148,6 +182,10 @@ pub struct AnalyzeReport {
     pub bundle_tokens: usize,
     #[serde(default)]
     pub episodes: usize,
+    /// How many whole-archive Savant requests produced this report (1 for the
+    /// forensic pass; 2 when a separate summary pass is merged in showcase).
+    #[serde(default = "default_one")]
+    pub requests: u32,
     #[serde(default)]
     pub findings: Findings,
     #[serde(default)]
@@ -159,4 +197,8 @@ pub struct VerificationSummary {
     pub citations_total: usize,
     pub citations_verified: usize,
     pub citations_rejected: usize,
+}
+
+fn default_one() -> u32 {
+    1
 }

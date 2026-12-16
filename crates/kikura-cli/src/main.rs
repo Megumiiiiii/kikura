@@ -2,7 +2,7 @@
 
 use anyhow::{anyhow, Context, Result};
 use clap::{Parser, Subcommand};
-use kikura_core::analyze::{analyze, verify_report};
+use kikura_core::analyze::{analyze, analyze_overview, analyze_summary, verify_report};
 use kikura_core::ingest::{
     archive_from_vtt_dir, load_archive, local_dir_ingest, resolve_apple_feed, rss_ingest, save_archive,
     youtube_ingest, YoutubeOpts,
@@ -120,6 +120,9 @@ enum Cmd {
         max_tokens: Option<u32>,
         #[arg(long)]
         reasoning: Option<String>,
+        /// full = forensic findings + summary in one pass; summary = whole-archive summary only
+        #[arg(long, default_value = "full")]
+        mode: String,
     },
     /// Re-run deterministic citation verification on a saved report
     Verify {
@@ -159,6 +162,9 @@ enum Cmd {
         archive: PathBuf,
         #[arg(long)]
         report: PathBuf,
+        /// Optional separate summary-only report (merged into the showcase + run stats)
+        #[arg(long)]
+        summary_report: Option<PathBuf>,
         #[arg(long)]
         rag: Option<PathBuf>,
         #[arg(long)]
@@ -274,20 +280,27 @@ fn run() -> Result<()> {
                 p.included_episodes, p.tokens, p.truncated, out.display()
             );
         }
-        Cmd::Analyze { archive, out, provider, model, budget_tokens, max_tokens, reasoning } => {
+        Cmd::Analyze { archive, out, provider, model, budget_tokens, max_tokens, reasoning, mode } => {
             let a = load_archive(&archive)?;
             let mut p = Provider::preset(&provider, model.as_deref())?;
             if let Some(r) = reasoning {
                 p = p.with_reasoning(&r);
             }
-            println!("analyzing {} episodes with {} / {} ...", a.episodes.len(), p.name, p.model);
-            let report = analyze(&p, &a, budget_tokens, max_tokens)?;
+            println!("analyzing {} episodes with {} / {} (mode={}) ...", a.episodes.len(), p.name, p.model, mode);
+            let report = if mode == "summary" {
+                analyze_summary(&p, &a, budget_tokens, max_tokens)?
+            } else if mode == "overview" {
+                analyze_overview(&p, &a, budget_tokens, max_tokens)?
+            } else {
+                analyze(&p, &a, budget_tokens, max_tokens)?
+            };
             write_json(&report, &out)?;
             println!(
-                "findings: {} mind_changes, {} abandoned, {} debates | citations {}/{} verified | {}->{} tok in {} ms",
+                "findings: {} mind_changes, {} abandoned, {} debates, {} summaries | citations {}/{} verified | {}->{} tok in {} ms",
                 report.findings.mind_changes.len(),
                 report.findings.abandoned_predictions.len(),
                 report.findings.phantom_debates.len(),
+                report.findings.episode_summaries.len(),
                 report.verification.citations_verified,
                 report.verification.citations_total,
                 report.prompt_tokens,
@@ -325,9 +338,24 @@ fn run() -> Result<()> {
                 rep.episode_hit_rate * 100.0
             );
         }
-        Cmd::Showcase { archive, report, rag, out } => {
+        Cmd::Showcase { archive, report, summary_report, rag, out } => {
             let a = load_archive(&archive)?;
-            let r: AnalyzeReport = read_json(&report)?;
+            let mut r: AnalyzeReport = read_json(&report)?;
+            if let Some(sr) = summary_report {
+                let s: AnalyzeReport = read_json(&sr)?;
+                r.findings.archive_summary = s.findings.archive_summary;
+                r.findings.episode_summaries = s.findings.episode_summaries;
+                r.prompt_tokens += s.prompt_tokens;
+                r.completion_tokens += s.completion_tokens;
+                r.elapsed_ms += s.elapsed_ms;
+                r.bundle_tokens = r.bundle_tokens.max(s.bundle_tokens);
+                r.requests += s.requests.max(1);
+                println!(
+                    "merged summary report: {} episode summaries, {} overview chars",
+                    r.findings.episode_summaries.len(),
+                    r.findings.archive_summary.chars().count()
+                );
+            }
             let rag_rep: Option<RagReport> = match rag {
                 Some(p) => Some(read_json(&p)?),
                 None => None,

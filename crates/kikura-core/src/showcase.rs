@@ -82,6 +82,29 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
         })
         .collect();
 
+    // Summary: archive overview + per-episode gists joined with episode metadata.
+    let summary_by_id: std::collections::HashMap<String, String> = report
+        .findings
+        .episode_summaries
+        .iter()
+        .map(|s| (s.episode_id.clone(), s.summary.clone()))
+        .collect();
+    let summary_episodes: Vec<Value> = archive
+        .episodes
+        .iter()
+        .filter_map(|e| {
+            let gist = summary_by_id.get(&e.id)?;
+            Some(json!({
+                "episode_id": e.id,
+                "title": e.title,
+                "date": e.published,
+                "url": e.url,
+                "duration_s": e.duration_s,
+                "summary": gist,
+            }))
+        })
+        .collect();
+
     let episodes: Vec<Value> = archive
         .episodes
         .iter()
@@ -111,7 +134,7 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
         "run": {
             "provider": report.provider,
             "model": report.model,
-            "requests": 1,
+            "requests": report.requests.max(1),
             "bundle_tokens": report.bundle_tokens,
             "prompt_tokens": report.prompt_tokens,
             "completion_tokens": report.completion_tokens,
@@ -122,6 +145,10 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
             "total": report.verification.citations_total,
             "verified": report.verification.citations_verified,
             "rejected": report.verification.citations_rejected,
+        },
+        "summary": {
+            "overview": report.findings.archive_summary,
+            "episodes": summary_episodes,
         },
         "rag": rag,
         "mind_changes": mind_changes,

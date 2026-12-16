@@ -20,6 +20,14 @@ that genuinely require seeing the whole archive at once:
    later quietly drops, contradicts or never revisits.
 3. phantom_debates — two different episodes/people argue opposite sides of the same
    question without ever addressing each other.
+4. summary — a faithful synthesis of the WHOLE archive (do this AFTER the findings):
+   - archive_summary: 3-4 sentences on what this body of work is about, its recurring
+     themes, and how the speaker's thinking evolves across the date range (grounded in
+     the whole archive, not just the newest episodes).
+   - episode_summaries: ONE compact entry for EVERY episode in the archive, as a
+     two-element array ["<episode_id>", "<gist>"] where gist is a faithful paraphrase
+     of at most 14 words. Exactly as many entries as episodes — no duplicates, no
+     skipped episodes. Grounded in that episode's text; never invent content.
 
 Hard rules:
 - Every quote MUST be copied character-for-character from the transcript text between
@@ -54,6 +62,11 @@ JSON schema:
      "a": {"episode_id": "string", "quote": "string"},
      "b": {"episode_id": "string", "quote": "string"},
      "summary": "why these two quotes clash"}
+  ],
+  "archive_summary": "string",
+  "episode_summaries": [
+    ["episode_id", "<= 14 word gist"],
+    ["episode_id", "<= 14 word gist"]
   ]
 }"#;
 
@@ -61,7 +74,7 @@ fn reminder(bundle_tokens: usize, included: usize) -> String {
     format!(
         "\n\nREMINDER (critical): The archive above ({included} episodes, ~{bundle_tokens} tokens) is the ONLY evidence. \
 Return valid JSON only, with the exact schema from the system message. Every \"quote\" must be a verbatim contiguous \
-excerpt from a single episode transcript, and every \"episode_id\" must exist in the archive. Output JSON now.\n"
+excerpt from a single episode transcript, and every \"episode_id\" must exist in the archive. Include \"archive_summary\" and \"episode_summaries\": one [\"episode_id\", \"<=14-word gist\"] pair for EVERY episode (no skips). Output JSON now.\n"
     )
 }
 
@@ -91,12 +104,91 @@ pub fn parse_findings(raw: &str) -> Result<Findings> {
     match serde_json::from_str::<Findings>(candidate) {
         Ok(f) => Ok(f),
         Err(first_err) => {
-            // Tolerant repair: strip trailing commas before } or ]
+            // Tolerant repair 1: strip trailing commas before } or ]
             let repaired = fix_trailing_commas(candidate);
-            serde_json::from_str::<Findings>(&repaired)
+            if let Ok(f) = serde_json::from_str::<Findings>(&repaired) {
+                return Ok(f);
+            }
+            // Tolerant repair 2: stray `,"}` the model sometimes emits (`..."quote.",\"}`)
+            let base = candidate.replace(",\"}", "}");
+            let repaired2 = fix_trailing_commas(&base);
+            if let Ok(f) = serde_json::from_str::<Findings>(&repaired2) {
+                return Ok(f);
+            }
+            // Tolerant repair 3: missing `}` before the comma separating array elements
+            let repaired3 = fix_trailing_commas(&repair_missing_braces(&base));
+            if let Ok(f) = serde_json::from_str::<Findings>(&repaired3) {
+                return Ok(f);
+            }
+            // Tolerant repair 4: missing `]` after a pair element (`["id", "gist.",`)
+            let repaired4 = fix_trailing_commas(&repair_missing_tuple_brackets(&repaired3));
+            serde_json::from_str::<Findings>(&repaired4)
                 .map_err(|e| anyhow!("JSON parse failed ({first_err} / {e})"))
         }
     }
+}
+
+/// Insert a closing `}` when an object element is followed by `,` and the next
+/// `{"episode_id"...` object without closing (model slip: `... "gist.",\n {"episode_id"`).
+fn repair_missing_braces(s: &str) -> String {
+    let needle = "{\"episode_id\"";
+    let bytes = s.as_bytes();
+    let mut out = String::with_capacity(s.len() + 16);
+    let mut idx = 0usize;
+    loop {
+        let Some(rel) = s[idx..].find(needle) else {
+            out.push_str(&s[idx..]);
+            break;
+        };
+        let j = idx + rel;
+        let mut k = j;
+        while k > 0 && bytes[k - 1].is_ascii_whitespace() {
+            k -= 1;
+        }
+        let mut inserted = false;
+        if k > 0 && bytes[k - 1] == b',' {
+            let mut m = k - 1;
+            while m > 0 && bytes[m - 1].is_ascii_whitespace() {
+                m -= 1;
+            }
+            if m > 0 && bytes[m - 1] == b'"' {
+                out.push_str(&s[idx..k - 1]);
+                out.push('}');
+                out.push_str(&s[k - 1..j + needle.len()]);
+                idx = j + needle.len();
+                inserted = true;
+            }
+        }
+        if !inserted {
+            out.push_str(&s[idx..j + needle.len()]);
+            idx = j + needle.len();
+        }
+    }
+    out
+}
+
+/// Insert the missing `]` when a `["id", "gist.",` line forgot to close its pair.
+fn repair_missing_tuple_brackets(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 32);
+    for seg in s.split_inclusive('\n') {
+        let (line, nl) = match seg.strip_suffix('\n') {
+            Some(x) => (x, "\n"),
+            None => (seg, ""),
+        };
+        let t = line.trim();
+        if t.starts_with("[\"") && t.ends_with("\",") && !t.ends_with("\"],") {
+            if let Some(pos) = line.rfind(',') {
+                out.push_str(&line[..pos]);
+                out.push(']');
+                out.push_str(&line[pos..]);
+                out.push_str(nl);
+                continue;
+            }
+        }
+        out.push_str(line);
+        out.push_str(nl);
+    }
+    out
 }
 
 fn fix_trailing_commas(s: &str) -> String {
@@ -133,7 +225,11 @@ pub fn analyze(
     let started = Instant::now();
     let outcome = provider.chat(&messages, max_tokens)?;
     let elapsed_ms = started.elapsed().as_millis() as u64;
-    let findings = parse_findings(&outcome.content)?;
+    // Keep the raw model text for debugging/repair if parsing fails later.
+    let raw_path = std::env::var("KIKURA_RAW_PATH").unwrap_or_else(|_| "/tmp/kikura_last_raw.txt".to_string());
+    let _ = std::fs::write(&raw_path, &outcome.content);
+    let findings = parse_findings(&outcome.content)
+        .map_err(|e| anyhow!("{e} (completion_tokens={})", outcome.completion_tokens))?;
     let mut report = AnalyzeReport {
         provider: provider.name.clone(),
         model: provider.model.clone(),
@@ -142,6 +238,7 @@ pub fn analyze(
         elapsed_ms,
         bundle_tokens: packed.tokens,
         episodes: packed.included_episodes,
+        requests: 1,
         findings,
         verification: VerificationSummary::default(),
     };
@@ -197,8 +294,140 @@ pub fn verify_report(report: &mut AnalyzeReport, archive: &Archive) {
         verify_one(&mut pd.a, &map, &mut summary);
         verify_one(&mut pd.b, &map, &mut summary);
     }
+    // Summaries have no quotes to verify; just keep the ones that point to real episodes.
+    report.findings.episode_summaries.retain(|e| map.contains_key(&e.episode_id));
     report.verification = summary;
 }
+
+impl Findings {
+    /// Normalize stray model slips inside `episode_summaries` before giving up.
+    fn sanitize_summaries(&mut self, archive: &Archive) {
+        // keep only summaries that point to real episodes, dedupe by id (first wins)
+        let valid: std::collections::HashSet<&str> = archive.episodes.iter().map(|e| e.id.as_str()).collect();
+        let mut seen = std::collections::HashSet::new();
+        self.episode_summaries.retain(|s| valid.contains(s.episode_id.as_str()) && seen.insert(s.episode_id.clone()));
+        self.episode_summaries
+            .retain(|s| !s.summary.trim().is_empty());
+    }
+}
+
+/// Whole-archive summary-only pass: one gist for every episode + archive overview.
+pub fn analyze_summary(
+    provider: &Provider,
+    archive: &Archive,
+    budget_tokens: usize,
+    max_tokens: Option<u32>,
+) -> Result<AnalyzeReport> {
+    let packed = pack_archive(archive, budget_tokens);
+    let reminder = format!(
+        "\n\nREMINDER (critical): The archive above has {n} episodes. Output valid JSON only: one \"archive_summary\" \
+and \"episode_summaries\" with EXACTLY {n} [\"episode_id\", \"<=14 word gist\"] pairs — one per episode, no duplicates, \
+no skipped episodes. Output JSON now.\n",
+        n = packed.included_episodes
+    );
+    let messages = vec![
+        ChatMessage::system(SYSTEM_PROMPT_SUMMARY),
+        ChatMessage::user(format!(
+            "Summarize this complete archive in one pass. One gist per episode.\n\n{}{}",
+            packed.xml, reminder
+        )),
+    ];
+    let started = Instant::now();
+    let outcome = provider.chat(&messages, max_tokens)?;
+    let elapsed_ms = started.elapsed().as_millis() as u64;
+    let raw_path = std::env::var("KIKURA_RAW_PATH").unwrap_or_else(|_| "/tmp/kikura_last_raw.txt".to_string());
+    let _ = std::fs::write(&raw_path, &outcome.content);
+    let findings = parse_findings(&outcome.content)
+        .map_err(|e| anyhow!("{e} (completion_tokens={})", outcome.completion_tokens))?;
+    let mut report = AnalyzeReport {
+        provider: provider.name.clone(),
+        model: provider.model.clone(),
+        prompt_tokens: outcome.prompt_tokens,
+        completion_tokens: outcome.completion_tokens,
+        elapsed_ms,
+        bundle_tokens: packed.tokens,
+        episodes: packed.included_episodes,
+        requests: 1,
+        findings,
+        verification: VerificationSummary::default(),
+    };
+    report.findings.sanitize_summaries(archive);
+    Ok(report)
+}
+
+pub const SYSTEM_PROMPT_OVERVIEW: &str = r#"You are Kikura, a whole-archive synthesizer.
+You receive an ENTIRE archive of timestamped transcripts in ONE request. Read ALL of it
+(do not skim; every episode matters) and produce ONLY this JSON:
+
+{
+  "archive_summary": "3 to 5 sentences on what this body of work is about, its recurring themes, and how the speaker's thinking evolves across the date range; grounded in the whole archive, not just the newest episodes"
+}
+
+Hard rules:
+- Output valid JSON only, no markdown fences, no commentary, no episode list.
+- No invented facts; this is an editorial synthesis of the entire archive."#;
+
+/// Whole-archive overview-only pass (tiny output, full 4M context).
+pub fn analyze_overview(
+    provider: &Provider,
+    archive: &Archive,
+    budget_tokens: usize,
+    max_tokens: Option<u32>,
+) -> Result<AnalyzeReport> {
+    let packed = pack_archive(archive, budget_tokens);
+    let messages = vec![
+        ChatMessage::system(SYSTEM_PROMPT_OVERVIEW),
+        ChatMessage::user(format!(
+            "Write the archive summary for this complete archive ({} episodes). JSON only.\n\n{}",
+            packed.included_episodes, packed.xml
+        )),
+    ];
+    let started = Instant::now();
+    let outcome = provider.chat(&messages, max_tokens)?;
+    let elapsed_ms = started.elapsed().as_millis() as u64;
+    let raw_path = std::env::var("KIKURA_RAW_PATH").unwrap_or_else(|_| "/tmp/kikura_last_raw.txt".to_string());
+    let _ = std::fs::write(&raw_path, &outcome.content);
+    let findings = parse_findings(&outcome.content)
+        .map_err(|e| anyhow!("{e} (completion_tokens={})", outcome.completion_tokens))?;
+    Ok(AnalyzeReport {
+        provider: provider.name.clone(),
+        model: provider.model.clone(),
+        prompt_tokens: outcome.prompt_tokens,
+        completion_tokens: outcome.completion_tokens,
+        elapsed_ms,
+        bundle_tokens: packed.tokens,
+        episodes: packed.included_episodes,
+        requests: 1,
+        findings,
+        verification: VerificationSummary::default(),
+    })
+}
+
+pub const SYSTEM_PROMPT_SUMMARY: &str = r#"You are Kikura, a whole-archive summarizer.
+You receive an ENTIRE archive of timestamped transcripts in ONE request. Read ALL of it
+(do not skim; every episode matters) and produce a faithful synthesis:
+
+1. archive_summary — 3 to 4 sentences on what this body of work is about, its recurring
+   themes, and how the speaker's thinking evolves across the date range.
+2. episode_summaries — ONE compact entry for EVERY episode in the archive (exactly as many
+   entries as episodes; no duplicates, no skipped episodes), as a two-element array
+   ["<episode_id>", "<gist>"] where the gist is a faithful paraphrase of at most 14 words
+   about what that specific episode argues or covers. Keep the archive order (newest first).
+   Ground every gist in that episode's transcript; never invent content.
+
+Hard rules:
+- "episode_id" MUST be copied exactly from the <episode id="..."> attribute.
+- Do not stop early: before finishing, verify your list has one entry per episode.
+- Output valid JSON only, no markdown fences, no commentary.
+
+JSON schema:
+{
+  "archive_summary": "string",
+  "episode_summaries": [
+    ["episode_id", "<= 14 word gist"],
+    ["episode_id", "<= 14 word gist"]
+  ]
+}"#;
 
 #[cfg(test)]
 mod tests {
@@ -212,5 +441,21 @@ mod tests {
         let f = parse_findings(raw).unwrap();
         assert_eq!(f.mind_changes.len(), 1);
         assert_eq!(f.mind_changes[0].before.episode_id, "yt:1");
+    }
+
+    #[test]
+    fn repairs_stray_comma_quote_brace_in_summary() {
+        let raw = r#"{"archive_summary":"x","episode_summaries":[{"episode_id":"yt:1","summary":"y.","}],"mind_changes":[],"abandoned_predictions":[],"phantom_debates":[]}"#;
+        let f = parse_findings(raw).unwrap();
+        assert_eq!(f.episode_summaries.len(), 1);
+        assert_eq!(f.episode_summaries[0].summary, "y.");
+    }
+
+    #[test]
+    fn repairs_missing_brace_and_accepts_tuple_summaries() {
+        let raw = "{\"archive_summary\":\"x\",\"episode_summaries\":[{\"episode_id\":\"yt:1\",\"summary\":\"y.\",\n    {\"episode_id\":\"yt:2\",\"summary\":\"z.\"},\n    [\"yt:3\",\"w.\"],],\"mind_changes\":[],\"abandoned_predictions\":[],\"phantom_debates\":[]}";
+        let f = parse_findings(raw).unwrap();
+        assert_eq!(f.episode_summaries.len(), 3);
+        assert_eq!(f.episode_summaries[2].episode_id, "yt:3");
     }
 }
