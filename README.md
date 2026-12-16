@@ -75,8 +75,9 @@ retrieval, not a weak model.
 
 | | |
 |---|---|
-| ![mind changes](docs/screenshots/mind-changes.png) | ![rag](docs/screenshots/rag-ablation.png) |
+| ![summary](docs/screenshots/summary.png) | ![mind changes](docs/screenshots/mind-changes.png) |
 | ![abandoned](docs/screenshots/abandoned.png) | ![phantom](docs/screenshots/phantom-debates.png) |
+| ![rag](docs/screenshots/rag-ablation.png) | |
 
 ---
 
