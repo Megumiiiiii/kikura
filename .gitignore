@@ -1,0 +1,11 @@
+/target
+node_modules
+dist
+.env
+*.log
+.DS_Store
+# local archives / transcripts / bundles / reports (large + copyrighted)
+/data
+# Tauri build output
+/desktop/src-tauri/target
+/desktop/src-tauri/gen

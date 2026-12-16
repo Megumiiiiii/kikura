@@ -1,0 +1,147 @@
+# Kikura
+
+**Whole-archive mind-change explorer for podcasts and video.** Drop in an entire
+show — every episode, hours of transcript, millions of tokens — and get back the
+things nobody can see episode-by-episode: opinions that quietly flipped,
+confident predictions that were never revisited, and two people arguing opposite
+sides of the same question without ever being in the same room.
+
+Every quote is checked verbatim against the raw transcript and links to the
+exact second it was said.
+
+Built with **SubQ Savant 1.4** (4M-token context window) — the whole analysis is
+**one request**, no chunking, no vector DB, no RAG.
+
+---
+
+## How Kikura uses SubQ Savant
+
+| | |
+|---|---|
+| Model | `subq-savant-1.4` via `https://api.subq.ai/v1` (Chat Completions) |
+| Context sent in one request | the entire archive, packed as one XML bundle (`<episode id title date dur url>` + `[HH:MM:SS] text`) |
+| Showcase run | *The Theo Archive* — 240 videos from `Theo - t3.gg`, packed to a single bundle under the 4M-token window |
+| Reasoning | `reasoning_effort: low`, `max_tokens: 32000` |
+| Requests | **1** for the analysis; no map/reduce, no recursive summarization |
+| Follow-ups | optional `prompt_cache_key` reuse for cheaper repeated passes |
+
+The system prompt + a `REMINDER:` after the archive instruct the model to return
+strict JSON with three sections — `mind_changes`, `abandoned_predictions`,
+`phantom_debates` — and to quote **only verbatim contiguous excerpts** with the
+episode id they came from.
+
+The model is never trusted on quotes: `kikura verify` re-checks every quote
+against the raw transcript deterministically (normalized exact substring, then
+word-level Levenshtein window at ≥ 0.88 similarity) and recovers the timestamp
+from the matched byte offset. Unverified quotes stay flagged as unverified.
+
+### Why a small-context model + RAG can't do this
+
+- **Abandoned predictions** are defined by what is *absent* from the recent
+  archive. Retrieval only returns similar text; it cannot return "what never
+  came back".
+- **Cross-episode phantom debates** pair a claim from episode #12 with a
+  contradicting claim from episode #187 that share no lexical overlap.
+- **Mind changes** need both the before and after *and* the knowledge that no
+  third statement reconciles them — a global property of the whole corpus.
+
+Kikura measures this honestly: `kikura rag` runs a chunked BM25 retrieval
+baseline on the same archive with the same findings turned into questions, and
+records quote-token recall, quote hit-rate (≥ 60% of the quoted words
+recovered) and right-episode hit-rate. `showcase.json` carries both sides.
+
+---
+
+## Architecture
+
+```
+crates/kikura-core     library: ingest, pack, provider, analyze, verify, rag, showcase
+crates/kikura-cli      `kikura` binary — CLI + tiny static server
+app/                   React + Vite UI (mobile-first, single column)
+desktop/               Tauri v2 shell (desktop + Android) — optional packaging
+tools/                 bulk showcase-data prep scripts (dev only, not needed to use Kikura)
+```
+
+The Rust core is shared by the CLI, the desktop shell and the Android build.
+Provider access is OpenAI-compatible and pluggable:
+
+- `subq` (default) — SubQ Savant 1.4, 4M context
+- `vercel` — SubQ Savant 1.4 via Vercel AI Gateway (`subquadratic/subq-savant-1.4`)
+- `opencode` / `opencode-go` — OpenCode API key / subscription gateway
+- `commandcode` — CommandCode API key / subscription gateway
+- `openrouter` — OpenRouter
+- `custom` — any OpenAI-compatible endpoint (`KIKURA_BASE_URL`, `KIKURA_API_KEY`, `KIKURA_MODEL`)
+
+Keys are read from the environment (or a `.env` file) and never logged.
+
+---
+
+## Quickstart
+
+```bash
+cargo build --release
+kikura --help
+```
+
+Ingest a source:
+
+```bash
+# YouTube channel / playlist (needs yt-dlp on PATH; works on residential IPs)
+kikura ingest-youtube --channel https://www.youtube.com/@theo/videos \
+  --dir data/theo/vtt --show "Theo - t3.gg" --limit 240 --archive data/theo/archive.json
+
+# Podcast RSS (episodes that publish <podcast:transcript>)
+kikura ingest-rss --url https://example.com/feed.xml --out data/show/archive.json
+
+# Apple Podcasts show link -> resolve iTunes feed -> RSS
+kikura ingest-apple --url https://podcasts.apple.com/us/podcast/.../id1818991486 --out data/show/archive.json
+
+# Loose local .vtt/.srt/.txt files
+kikura ingest-dir --dir ./transcripts --show "My Show" --out data/local/archive.json
+```
+
+Analyze the whole archive in one request, verify, benchmark, build the UI data:
+
+```bash
+export SUBQ_API_KEY=...            # or put it in .env
+
+kikura pack     --archive data/theo/archive.json --out data/theo/bundle.xml --budget-tokens 3400000
+kikura analyze  --archive data/theo/archive.json --out data/theo/report.json \
+                --provider subq --reasoning low --max-tokens 32000
+kikura verify   --archive data/theo/archive.json --report data/theo/report.json
+kikura rag      --archive data/theo/archive.json --report data/theo/report.json \
+                --provider commandcode --top-k 8 --chunk-chars 1200 --out data/theo/rag.json
+kikura showcase --archive data/theo/archive.json --report data/theo/report.json \
+                --rag data/theo/rag.json --out app/public/showcase.json
+kikura serve    --dir app/dist --port 8787
+```
+
+`analyze` is slow on purpose: a multi-million-token request runs for minutes to
+tens of minutes. Run it in the background and watch `report.json` appear.
+
+---
+
+## Verification & honesty rules
+
+- **No LLM-asserted quotes.** A citation is shown as `✓ verbatim 100%` only if
+  the deterministic verifier found it in the episode transcript. Otherwise it is
+  shown as unverified and counted in `verification.rejected`.
+- **No fabricated benchmarks.** `rag.json` is produced by real calls to a cheap
+  model against BM25-retrieved chunks of the same archive.
+- **Small-context models are allowed** for other jobs; the long-context work —
+  the one that needs the whole archive in view — is done by SubQ Savant.
+
+---
+
+## Local-first by design
+
+Media platforms bot-block datacenter IPs. Kikura therefore runs its ingest on
+your own machine (CLI, desktop app, Android app) and keeps the hosted demo
+static: the showcase you click through is a real SubQ Savant run baked to JSON.
+For your own archive, run the CLI locally with your own API key.
+
+---
+
+## License
+
+AGPL-3.0-or-later. See [LICENSE](./LICENSE).

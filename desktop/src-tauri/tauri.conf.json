@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Kikura",
+  "version": "0.1.0",
+  "identifier": "ai.kikura.app",
+  "build": {
+    "frontendDist": "../../app/dist",
+    "beforeBuildCommand": "pnpm --dir ../../app build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Kikura",
+        "width": 460,
+        "height": 880,
+        "minWidth": 360,
+        "minHeight": 560,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png"]
+  }
+}
