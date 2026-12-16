@@ -43,19 +43,30 @@ jobs:
         with:
           workspaces: desktop/src-tauri
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK + NDK
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "platforms;android-36" \
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends unzip
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          curl -fsSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
+          rm -rf "$SDK/cmdline-tools/latest"
+          mv /tmp/cmdtools/cmdline-tools "$SDK/cmdline-tools/latest"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" "platforms;android-35" "platforms;android-36" \
             "build-tools;35.0.0" "build-tools;36.0.0" "ndk;27.0.11902837"
-
-      - name: Point Tauri at the NDK
-        run: |
-          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "NDK_HOME=$SDK/ndk/27.0.11902837" >> "$GITHUB_ENV"
+          {
+            echo "ANDROID_HOME=$SDK"
+            echo "ANDROID_SDK_ROOT=$SDK"
+            echo "NDK_HOME=$SDK/ndk/27.0.11902837"
+          } >> "$GITHUB_ENV"
+          {
+            echo "$SDK/cmdline-tools/latest/bin"
+            echo "$SDK/platform-tools"
+          } >> "$GITHUB_PATH"
 
       - name: Check version consistency
         run: node tools/check-version.mjs

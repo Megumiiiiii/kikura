@@ -5,7 +5,7 @@
   "identifier": "ai.kikura.app",
   "build": {
     "frontendDist": "../../app/dist",
-    "beforeBuildCommand": "pnpm --dir ../../app build"
+    "beforeBuildCommand": "pnpm --dir ../app build"
   },
   "app": {
     "windows": [
