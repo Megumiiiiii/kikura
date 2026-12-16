@@ -340,27 +340,25 @@ fn run() -> Result<()> {
         }
         Cmd::Showcase { archive, report, summary_report, rag, out } => {
             let a = load_archive(&archive)?;
-            let mut r: AnalyzeReport = read_json(&report)?;
-            if let Some(sr) = summary_report {
-                let s: AnalyzeReport = read_json(&sr)?;
-                r.findings.archive_summary = s.findings.archive_summary;
-                r.findings.episode_summaries = s.findings.episode_summaries;
-                r.prompt_tokens += s.prompt_tokens;
-                r.completion_tokens += s.completion_tokens;
-                r.elapsed_ms += s.elapsed_ms;
-                r.bundle_tokens = r.bundle_tokens.max(s.bundle_tokens);
-                r.requests += s.requests.max(1);
-                println!(
-                    "merged summary report: {} episode summaries, {} overview chars",
-                    r.findings.episode_summaries.len(),
-                    r.findings.archive_summary.chars().count()
-                );
-            }
+            let r: AnalyzeReport = read_json(&report)?;
+            let s_rep: Option<AnalyzeReport> = match summary_report {
+                Some(p) => {
+                    let s: AnalyzeReport = read_json(&p)?;
+                    println!(
+                        "attached separate summary pass: {} episode summaries ({} prompt tok, {} req)",
+                        s.findings.episode_summaries.len(),
+                        s.prompt_tokens,
+                        s.requests.max(1)
+                    );
+                    Some(s)
+                }
+                None => None,
+            };
             let rag_rep: Option<RagReport> = match rag {
                 Some(p) => Some(read_json(&p)?),
                 None => None,
             };
-            let v = build_showcase(&a, &r, rag_rep.as_ref());
+            let v = build_showcase(&a, &r, s_rep.as_ref(), rag_rep.as_ref());
             write_json(&v, &out)?;
             println!("showcase -> {}", out.display());
         }

@@ -50,6 +50,13 @@ function normNums(s) {
   return String(s || "").replace(/(\d),(\d{3})\b/g, "$1.$2");
 }
 
+function fmtDuration(s) {
+  if (s == null || isNaN(s) || s <= 0) return "";
+  const mins = Math.round(s / 60);
+  if (mins >= 60) return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+  return `${mins}m`;
+}
+
 function fmtWall(ms) {
   const s = (ms || 0) / 1000;
   const total = Math.round(s);
@@ -210,9 +217,28 @@ function RagPanel({ data }) {
 function SummaryPanel({ data }) {
   const sum = data.summary || {};
   const eps = sum.episodes || [];
+  const run = sum.run || null;
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState(false);
-  const [limit, setLimit] = useState(48);
+  const tagsByEp = useMemo(() => {
+    const map = {};
+    const add = (id, label) => {
+      if (!id) return;
+      if (!map[id]) map[id] = [];
+      if (!map[id].includes(label)) map[id].push(label);
+    };
+    (data.mind_changes || []).forEach((m) => {
+      add(m.before?.episode_id, "Mind change");
+      add(m.after?.episode_id, "Mind change");
+    });
+    (data.abandoned_predictions || []).forEach((a) => {
+      add(a.made_in?.episode_id, "Abandoned prediction");
+    });
+    (data.phantom_debates || []).forEach((d) => {
+      add(d.a?.episode_id, "Phantom debate");
+      add(d.b?.episode_id, "Phantom debate");
+    });
+    return map;
+  }, [data]);
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (!needle) return eps;
@@ -220,74 +246,96 @@ function SummaryPanel({ data }) {
       (e) =>
         (e.title || "").toLowerCase().includes(needle) ||
         (e.summary || "").toLowerCase().includes(needle) ||
+        (e.takeaway || "").toLowerCase().includes(needle) ||
+        (e.key_points || []).some((kp) => kp.toLowerCase().includes(needle)) ||
         (e.date || "").includes(needle)
     );
   }, [q, eps]);
-  const isSearch = q.trim().length > 0;
-  const shown = isSearch ? filtered : filtered.slice(0, limit);
   return (
     <>
-      {sum.overview && (
-        <div className="card">
-          <h3>Archive summary</h3>
-          <div className="who">Editorial overview of the whole archive</div>
-          <p className={`summary summarytext${open ? "" : " clamp"}`}>{normNums(sum.overview)}</p>
-          <button className={`morebtn${open ? " open" : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-            {open ? "Show less" : "Show more"}
-            <IconChevron />
-          </button>
+      <div className="sum-note">
+        <span>
+          <b>{eps.length} featured videos</b> — full per-video breakdowns for the episodes cited in findings
+        </span>
+        {run && (
+          <span className="sum-meta">
+            Separate Savant pass · {run.requests} request{run.requests > 1 ? "s" : ""} · {fmtNum(run.prompt_tokens || run.bundle_tokens)} prompt tokens · {fmtWall(run.elapsed_ms)}
+          </span>
+        )}
+      </div>
+      {eps.length > 6 && (
+        <div className="filter">
+          <div className="search">
+            <IconSearch />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={`Filter ${eps.length} video summaries…`}
+              aria-label="Filter video summaries"
+            />
+          </div>
+          <span className="cnt">{filtered.length} of {eps.length}</span>
         </div>
       )}
-      <div className="eplabel">Episode summaries · one line per episode · newest first</div>
-      <div className="filter">
-        <div className="search">
-          <IconSearch />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={`Search ${eps.length} episode summaries…`}
-            aria-label="Search episode summaries"
-          />
-        </div>
-        <span className="cnt">{shown.length} of {eps.length}</span>
-      </div>
-      {shown.length ? (
-        <>
-        {shown.map((e) => (
-          <div className="card ep" key={e.episode_id}>
-            <div className="ephead">
-              {e.url ? (
-                <a href={e.url} target="_blank" rel="noreferrer">
-                  {e.title || e.episode_id}
-                </a>
-              ) : (
-                <span>{e.title || e.episode_id}</span>
+      {filtered.length ? (
+        filtered.map((e) => {
+          const tags = tagsByEp[e.episode_id] || [];
+          const dur = fmtDuration(e.duration_s);
+          return (
+            <article className="card ep" key={e.episode_id}>
+              <div className="ephead">
+                <div className="eptitle">
+                  {e.url ? (
+                    <a href={e.url} target="_blank" rel="noreferrer">
+                      {e.title || e.episode_id}
+                    </a>
+                  ) : (
+                    <span>{e.title || e.episode_id}</span>
+                  )}
+                  {tags.length > 0 && (
+                    <div className="eptags">
+                      {tags.map((t) => (
+                        <span className="eptag" key={t}>{t}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="epmeta">
+                  {e.date && <span>{e.date}</span>}
+                  {dur && <span>{dur}</span>}
+                </div>
+              </div>
+              <p className="epbody">{normNums(e.summary)}</p>
+              {e.key_points && e.key_points.length > 0 && (
+                <ul className="eppoints">
+                  {e.key_points.map((pt, idx) => (
+                    <li key={idx}>{normNums(pt)}</li>
+                  ))}
+                </ul>
               )}
-              <span className="epmeta">{e.date || ""}</span>
-            </div>
-            <p className="summary">{normNums(e.summary)}</p>
-          </div>
-        ))}
-        {!isSearch && shown.length < filtered.length && (
-          <button className="morebtn showall" onClick={() => setLimit(eps.length)}>
-            Show all {eps.length} episodes <IconChevron />
-          </button>
-        )}
-        </>
+              {e.takeaway && (
+                <div className="eptakeaway">
+                  <span className="k">Takeaway</span>
+                  <span>{normNums(e.takeaway)}</span>
+                </div>
+              )}
+            </article>
+          );
+        })
       ) : (
-        <div className="empty">No episodes match “{q}”.</div>
+        <div className="empty">No video summaries match “{q}”.</div>
       )}
     </>
   );
 }
 
-const TABS = ["summary", "mind_changes", "abandoned_predictions", "phantom_debates", "rag"];
+const TABS = ["mind_changes", "abandoned_predictions", "phantom_debates", "rag", "summary"];
 
 function App() {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(null);
-  const [tab, setTab] = useState("summary");
+  const [tab, setTab] = useState("mind_changes");
 
   useEffect(() => {
     fetch("./showcase.json")
@@ -342,11 +390,11 @@ function App() {
   }
 
   const labels = {
-    summary: "Summary",
     mind_changes: "Mind changes",
     abandoned_predictions: "Abandoned predictions",
     phantom_debates: "Phantom debates",
     rag: "RAG ablation",
+    summary: "Summaries",
   };
   const v = data.verification || {};
   return (

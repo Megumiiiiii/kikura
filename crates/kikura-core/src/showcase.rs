@@ -22,7 +22,12 @@ fn cite_json(
     })
 }
 
-pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&RagReport>) -> Value {
+pub fn build_showcase(
+    archive: &Archive,
+    report: &AnalyzeReport,
+    summary_report: Option<&AnalyzeReport>,
+    rag: Option<&RagReport>,
+) -> Value {
     let titles: std::collections::HashMap<String, String> =
         archive.episodes.iter().map(|e| (e.id.clone(), e.title.clone())).collect();
     let ep_dates: std::collections::HashMap<String, String> = archive
@@ -82,28 +87,43 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
         })
         .collect();
 
-    // Summary: archive overview + per-episode gists joined with episode metadata.
-    let summary_by_id: std::collections::HashMap<String, String> = report
+    // Separate per-episode summaries (kept independent of the single-request forensic run stats).
+    let summary_source = summary_report.unwrap_or(report);
+    let summary_by_id: std::collections::HashMap<String, &EpisodeSummary> = summary_source
         .findings
         .episode_summaries
         .iter()
-        .map(|s| (s.episode_id.clone(), s.summary.clone()))
+        .map(|s| (s.episode_id.clone(), s))
         .collect();
     let summary_episodes: Vec<Value> = archive
         .episodes
         .iter()
         .filter_map(|e| {
-            let gist = summary_by_id.get(&e.id)?;
+            let item = summary_by_id.get(&e.id)?;
             Some(json!({
                 "episode_id": e.id,
                 "title": e.title,
                 "date": e.published,
                 "url": e.url,
                 "duration_s": e.duration_s,
-                "summary": gist,
+                "summary": item.summary,
+                "key_points": item.key_points,
+                "takeaway": item.takeaway,
             }))
         })
         .collect();
+    let summary_run = summary_report.map(|s| {
+        json!({
+            "provider": s.provider,
+            "model": s.model,
+            "requests": s.requests.max(1),
+            "bundle_tokens": s.bundle_tokens,
+            "prompt_tokens": s.prompt_tokens,
+            "completion_tokens": s.completion_tokens,
+            "elapsed_ms": s.elapsed_ms,
+            "episodes": summary_episodes.len(),
+        })
+    });
 
     let episodes: Vec<Value> = archive
         .episodes
@@ -147,7 +167,7 @@ pub fn build_showcase(archive: &Archive, report: &AnalyzeReport, rag: Option<&Ra
             "rejected": report.verification.citations_rejected,
         },
         "summary": {
-            "overview": report.findings.archive_summary,
+            "run": summary_run,
             "episodes": summary_episodes,
         },
         "rag": rag,

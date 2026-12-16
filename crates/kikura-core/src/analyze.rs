@@ -20,14 +20,6 @@ that genuinely require seeing the whole archive at once:
    later quietly drops, contradicts or never revisits.
 3. phantom_debates — two different episodes/people argue opposite sides of the same
    question without ever addressing each other.
-4. summary — a faithful synthesis of the WHOLE archive (do this AFTER the findings):
-   - archive_summary: 3-4 sentences on what this body of work is about, its recurring
-     themes, and how the speaker's thinking evolves across the date range (grounded in
-     the whole archive, not just the newest episodes).
-   - episode_summaries: ONE compact entry for EVERY episode in the archive, as a
-     two-element array ["<episode_id>", "<gist>"] where gist is a faithful paraphrase
-     of at most 14 words. Exactly as many entries as episodes — no duplicates, no
-     skipped episodes. Grounded in that episode's text; never invent content.
 
 Hard rules:
 - Every quote MUST be copied character-for-character from the transcript text between
@@ -62,11 +54,6 @@ JSON schema:
      "a": {"episode_id": "string", "quote": "string"},
      "b": {"episode_id": "string", "quote": "string"},
      "summary": "why these two quotes clash"}
-  ],
-  "archive_summary": "string",
-  "episode_summaries": [
-    ["episode_id", "<= 14 word gist"],
-    ["episode_id", "<= 14 word gist"]
   ]
 }"#;
 
@@ -74,7 +61,7 @@ fn reminder(bundle_tokens: usize, included: usize) -> String {
     format!(
         "\n\nREMINDER (critical): The archive above ({included} episodes, ~{bundle_tokens} tokens) is the ONLY evidence. \
 Return valid JSON only, with the exact schema from the system message. Every \"quote\" must be a verbatim contiguous \
-excerpt from a single episode transcript, and every \"episode_id\" must exist in the archive. Include \"archive_summary\" and \"episode_summaries\": one [\"episode_id\", \"<=14-word gist\"] pair for EVERY episode (no skips). Output JSON now.\n"
+excerpt from a single episode transcript, and every \"episode_id\" must exist in the archive. Output JSON now.\n"
     )
 }
 
@@ -311,7 +298,8 @@ impl Findings {
     }
 }
 
-/// Whole-archive summary-only pass: one gist for every episode + archive overview.
+/// Separate per-episode summary pass: rich structured summary for each episode
+/// in the provided archive (overview paragraph + key points + takeaway).
 pub fn analyze_summary(
     provider: &Provider,
     archive: &Archive,
@@ -320,15 +308,16 @@ pub fn analyze_summary(
 ) -> Result<AnalyzeReport> {
     let packed = pack_archive(archive, budget_tokens);
     let reminder = format!(
-        "\n\nREMINDER (critical): The archive above has {n} episodes. Output valid JSON only: one \"archive_summary\" \
-and \"episode_summaries\" with EXACTLY {n} [\"episode_id\", \"<=14 word gist\"] pairs — one per episode, no duplicates, \
-no skipped episodes. Output JSON now.\n",
+        "\n\nREMINDER (critical): The bundle above has {n} episodes. Output valid JSON only with \"episode_summaries\" \
+containing EXACTLY {n} objects — one per episode, no duplicates, no skips. Each episode needs a real, substantive \
+\"summary\" (2-4 sentences), 3-5 concrete \"key_points\", and a 1-sentence \"takeaway\". Ground every claim in that \
+episode's transcript. Output JSON now.\n",
         n = packed.included_episodes
     );
     let messages = vec![
         ChatMessage::system(SYSTEM_PROMPT_SUMMARY),
         ChatMessage::user(format!(
-            "Summarize this complete archive in one pass. One gist per episode.\n\n{}{}",
+            "Write a substantive, standalone summary for each episode below so a reader understands the video without watching it.\n\n{}{}",
             packed.xml, reminder
         )),
     ];
@@ -403,29 +392,40 @@ pub fn analyze_overview(
     })
 }
 
-pub const SYSTEM_PROMPT_SUMMARY: &str = r#"You are Kikura, a whole-archive summarizer.
-You receive an ENTIRE archive of timestamped transcripts in ONE request. Read ALL of it
-(do not skim; every episode matters) and produce a faithful synthesis:
+pub const SYSTEM_PROMPT_SUMMARY: &str = r#"You are Kikura, a deep video and podcast summarizer.
+You receive a set of full timestamped episode transcripts in one request. For EVERY episode
+in the bundle, write a substantive standalone summary so a reader genuinely understands what
+the video covers, argues, and concludes without watching it.
 
-1. archive_summary — 3 to 4 sentences on what this body of work is about, its recurring
-   themes, and how the speaker's thinking evolves across the date range.
-2. episode_summaries — ONE compact entry for EVERY episode in the archive (exactly as many
-   entries as episodes; no duplicates, no skipped episodes), as a two-element array
-   ["<episode_id>", "<gist>"] where the gist is a faithful paraphrase of at most 14 words
-   about what that specific episode argues or covers. Keep the archive order (newest first).
-   Ground every gist in that episode's transcript; never invent content.
+For each episode, return:
+- episode_id: copied verbatim from the <episode id="..."> attribute.
+- summary: 2 to 4 crisp, specific sentences explaining the core topic, why it came up, the
+  speaker's main argument or experience, and any concrete nuance or caveats. Never write a
+  vague one-line teaser.
+- key_points: 3 to 5 concrete bullet points capturing the specific claims, tools/models/demos
+  discussed, comparisons, or numbers mentioned in the transcript.
+- takeaway: 1 clear sentence stating the speaker's bottom-line verdict or conclusion.
 
 Hard rules:
-- "episode_id" MUST be copied exactly from the <episode id="..."> attribute.
-- Do not stop early: before finishing, verify your list has one entry per episode.
+- Cover EVERY episode in the bundle (no skips, no duplicates), preserving bundle order.
+- Ground every statement strictly in that episode's transcript; never invent facts or conflate
+  episodes.
+- Do not write a cross-archive overview — summarize each video individually.
 - Output valid JSON only, no markdown fences, no commentary.
 
 JSON schema:
 {
-  "archive_summary": "string",
   "episode_summaries": [
-    ["episode_id", "<= 14 word gist"],
-    ["episode_id", "<= 14 word gist"]
+    {
+      "episode_id": "yt:...",
+      "summary": "2 to 4 specific sentences...",
+      "key_points": [
+        "Concrete point 1",
+        "Concrete point 2",
+        "Concrete point 3"
+      ],
+      "takeaway": "One clear bottom-line sentence."
+    }
   ]
 }"#;
 
@@ -457,5 +457,14 @@ mod tests {
         let f = parse_findings(raw).unwrap();
         assert_eq!(f.episode_summaries.len(), 3);
         assert_eq!(f.episode_summaries[2].episode_id, "yt:3");
+    }
+
+    #[test]
+    fn parses_structured_episode_summary_with_key_points_and_takeaway() {
+        let raw = r#"{"episode_summaries":[{"episode_id":"yt:1","summary":"Detailed paragraph.","key_points":["Point A","Point B"],"takeaway":"Bottom line."}]}"#;
+        let f = parse_findings(raw).unwrap();
+        assert_eq!(f.episode_summaries.len(), 1);
+        assert_eq!(f.episode_summaries[0].key_points, vec!["Point A", "Point B"]);
+        assert_eq!(f.episode_summaries[0].takeaway, "Bottom line.");
     }
 }

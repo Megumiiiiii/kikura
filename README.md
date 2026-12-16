@@ -5,16 +5,17 @@
 
 **Whole-archive mind-change explorer for podcasts and video.** Drop in an entire
 show — every episode, hours of transcript, millions of tokens — and get back the
-things nobody can see episode-by-episode: an archive-wide **Summary** plus a
-one-line summary of **every episode**, opinions that quietly flipped, confident
+things nobody can see episode-by-episode: opinions that quietly flipped, confident
 predictions that were never revisited, and two people arguing opposite sides of
-the same question without ever being in the same room.
+the same question without ever being in the same room. A separate **Summaries** tab
+adds substantive per-video breakdowns (paragraph + key points + takeaway) for the
+featured videos cited by those findings.
 
 Every quote is checked verbatim against the raw transcript and links to the
 exact second it was said.
 
-Built with **SubQ Savant 1.4** (4M-token context window) — the whole analysis is
-**one request**, no chunking, no vector DB, no RAG.
+Built with **SubQ Savant 1.4** (4M-token context window) — the whole forensic
+analysis is **one request**, no chunking, no vector DB, no RAG.
 
 ---
 
@@ -25,17 +26,17 @@ Built with **SubQ Savant 1.4** (4M-token context window) — the whole analysis 
 | Model | `subq-savant-1.4` via `https://api.subq.ai/v1` (Chat Completions) |
 | Context sent in one request | the entire archive, packed as one XML bundle (`<episode id title date dur url>` + `[HH:MM:SS] text`) |
 | Forensic pass (findings) | *The Theo Archive* — **213 videos** (120.2 hours), packed to **2.128.135 tokens**, sent as **one request**: 2.092.819 prompt → 20.770 completion tokens (incl. reasoning), 379 s, `reasoning_effort: low`, SSE streamed. Returns 3 mind changes, 2 abandoned predictions, 2 phantom debates — **12 / 12 quotes verified verbatim** |
-| Overview pass (archive summary) | Same entire archive in **one request**: 2.092.298 prompt → 535 completion tokens, 82 s → 1.624-char editorial summary of the whole body of work |
-| Episode summaries | One ≤14-word summary for **every one of the 213 episodes** (213/213): 4 archive-order batches of 53–54 episodes (~0.49–0.55M prompt tokens each) + a 4-episode patch (37.6k tokens). *Savant loops on ~40 repeated IDs when asked for 213 near-identical entries in a single pass, so only the summary list is batched.* |
-| Showcase totals | **7 requests**, 6.316.498 prompt tokens, 86.903 completion tokens, 27.0 min wall. Every request carries 38k–2.09M tokens; no vector DB, no retrieval, no RAG. |
-| Reasoning / limits | `reasoning_effort: low`, `max_tokens: 64000` (forensic) / `16000` (overview) / `32000` (episode summaries), SSE streaming (`stream: true`) |
+| Featured summaries (separate **Summaries** tab) | 1 separate request over the **12 episodes cited by those findings** (124.641 bundle tokens → 124.402 prompt → 6.203 completion, 204 s, `max_tokens: 24000`): a substantive 2–4 sentence summary, 3–5 concrete key points, and a 1-sentence takeaway for each of those videos. Kept out of the single-request forensic stats and not an archive-wide overview — the 213 videos cover too many different topics for one synthetic overview to be meaningful. |
+| Combined usage (both tabs) | **2 requests**, 2.217.221 prompt tokens, 26.973 completion tokens, 9m 43s wall. Every request carries the full episode transcripts; no vector DB, no retrieval, no RAG. |
+| Reasoning / limits | `reasoning_effort: low`, `max_tokens: 64000` (forensic) / `24000` (featured summaries), SSE streaming (`stream: true`) |
 | Follow-ups | optional `prompt_cache_key` reuse for cheaper repeated passes |
 
 The forensic system prompt + a `REMINDER:` after the archive asks for strict JSON
 with `mind_changes`, `abandoned_predictions`, `phantom_debates` and demands
 **only verbatim contiguous excerpts** with the episode id they came from. The
-summary passes ask for `archive_summary` (overview) and `episode_summaries`
-pairs `["episode_id", "<≤14-word summary>"]`; the CLI parses them tolerantly (trailing commas,
+summaries pass asks for `episode_summaries` objects `{episode_id, summary,
+key_points, takeaway}` for a selected subset of episodes (each summarized
+individually, never conflated); the CLI parses them tolerantly (trailing commas,
 stray `,"}`, a missing `}`/`]` now and then) and drops any id not in the archive.
 
 The model is never trusted on quotes: `kikura verify` re-checks every quote
@@ -75,9 +76,9 @@ retrieval, not a weak model.
 
 | | |
 |---|---|
-| ![summary](docs/screenshots/summary.png) | ![mind changes](docs/screenshots/mind-changes.png) |
-| ![abandoned](docs/screenshots/abandoned.png) | ![phantom](docs/screenshots/phantom-debates.png) |
-| ![rag](docs/screenshots/rag-ablation.png) | |
+| ![mind changes](docs/screenshots/mind-changes.png) | ![abandoned](docs/screenshots/abandoned.png) |
+| ![phantom](docs/screenshots/phantom-debates.png) | ![rag](docs/screenshots/rag-ablation.png) |
+| ![summary](docs/screenshots/summary.png) | |
 
 ---
 
@@ -139,24 +140,17 @@ kikura analyze  --archive data/theo/archive.json --out data/theo/report.json \
                 --provider subq --reasoning low --max-tokens 64000 --budget-tokens 3600000
 kikura verify   --archive data/theo/archive.json --report data/theo/report.json
 
-# archive-wide summary (whole archive, one request)
-kikura analyze  --mode overview --archive data/theo/archive.json --out data/theo/overview.json \
-                --provider subq --reasoning low --max-tokens 16000 --budget-tokens 3600000
-
-# one summary per episode: summarize ~53-episode archive slices (Savant loops when asked
-# for 213 near-identical entries in one pass), then merge overview + slices
-kikura analyze  --mode summary --archive data/theo/parts/part1.json --out data/theo/summary_part1.json \
-                --provider subq --reasoning low --max-tokens 32000 --budget-tokens 900000
-python tools/merge_summary.py --overview data/theo/overview.json \
-    --parts data/theo/summary_part1.json data/theo/summary_part2.json \
-            data/theo/summary_part3.json data/theo/summary_part4.json \
-    --missing data/theo/summary_missing.json --out data/theo/summary_report.json
+# optional: substantive per-video summaries for the episodes cited by findings
+# (featured_12.json = the 12 episode ids referenced in the forensic report)
+KIKURA_STREAM=1 kikura analyze --mode summary --archive data/theo/parts/featured_12.json \
+  --out data/theo/summary_featured_12.json --provider subq --reasoning low \
+  --max-tokens 24000 --budget-tokens 900000
 
 kikura rag      --archive data/theo/archive.json --report data/theo/report.json \
                 --provider openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free \
                 --top-k 8 --chunk-chars 1200 --max-tokens 900 --out data/theo/rag.json
 kikura showcase --archive data/theo/archive.json --report data/theo/report.json \
-                --summary-report data/theo/summary_report.json \
+                --summary-report data/theo/summary_featured_12.json \
                 --rag data/theo/rag.json --out app/public/showcase.json
 kikura serve    --dir app/dist --port 8787
 ```

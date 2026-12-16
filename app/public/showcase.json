@@ -1955,7 +1955,7 @@
       "url": "https://www.youtube.com/watch?v=rddX4GEeyvE"
     }
   ],
-  "generated_at": "1797433610",
+  "generated_at": "1797440334",
   "mind_changes": [
     {
       "after": {
@@ -2174,70 +2174,30 @@
   },
   "run": {
     "bundle_tokens": 2128135,
-    "completion_tokens": 86903,
-    "elapsed_ms": 1619933,
+    "completion_tokens": 20770,
+    "elapsed_ms": 378841,
     "episodes_in_context": 213,
     "model": "subq-savant-1.4",
-    "prompt_tokens": 6316498,
+    "prompt_tokens": 2092819,
     "provider": "subq",
-    "requests": 7
+    "requests": 1
   },
   "show": "Theo - t3.gg",
   "summary": {
     "episodes": [
       {
-        "date": null,
-        "duration_s": 1509.0,
-        "episode_id": "yt:UJMrCTgJi0I",
-        "summary": "OpenAI Sky Dive demo controls Mac by voice; mind-blowing but usage pricey",
-        "title": "This Might Change Computers Forever",
-        "url": "https://www.youtube.com/watch?v=UJMrCTgJi0I"
-      },
-      {
-        "date": null,
-        "duration_s": 1376.0,
-        "episode_id": "yt:yvVo3eq0UKE",
-        "summary": "GPT-6.3 Astra praised: 3D games, UI, token efficiency; now default model",
-        "title": "holy sh*t, they're back",
-        "url": "https://www.youtube.com/watch?v=yvVo3eq0UKE"
-      },
-      {
-        "date": "2026-12-10",
-        "duration_s": 1160.0,
-        "episode_id": "yt:2cVnzx6ztJo",
-        "summary": "Google opens Gemini Ultra subs to third-party harnesses but quota is stingy",
-        "title": "Google Fixed Your Antigravity Sub (Kinda)",
-        "url": "https://www.youtube.com/watch?v=2cVnzx6ztJo"
-      },
-      {
-        "date": null,
-        "duration_s": 811.0,
-        "episode_id": "yt:fpjDwg-1ATA",
-        "summary": "Neon addiction: best at relentless performance optimization; 69% wire-byte cut",
-        "title": "I think I'm addicted to Neon",
-        "url": "https://www.youtube.com/watch?v=fpjDwg-1ATA"
-      },
-      {
-        "date": null,
-        "duration_s": 1419.0,
-        "episode_id": "yt:DkNUoPbqdQ4",
-        "summary": "Delusional prompts: ask agents for absurd goals like deleting half codebase",
-        "title": "Your prompts should feel delusional",
-        "url": "https://www.youtube.com/watch?v=DkNUoPbqdQ4"
-      },
-      {
-        "date": "2026-12-01",
-        "duration_s": 994.0,
-        "episode_id": "yt:jI25v3pp5aY",
-        "summary": "Google account bans over Antigravity use; ToS clarified after viral drama",
-        "title": "So about Antigravity...",
-        "url": "https://www.youtube.com/watch?v=jI25v3pp5aY"
-      },
-      {
         "date": "2026-11-22",
         "duration_s": 2420.0,
         "episode_id": "yt:B2rFx4Fy1us",
-        "summary": "Open-weight models are falling behind; power scaling, distillation, self-improvement explain why",
+        "key_points": [
+          "In T3 Code, open-weight models account for 0.5% of turns and 0.7% of tokens, and the share of installs that used one at least once fell from 16% to 6%.",
+          "On Max Bench (slightly altered Deep SWE tasks), GLM 53 fell 12 points, GLM 53 Flash 10, DeepSeek V4.1 Flash almost 30, and Gemini 38 Flash 20, while only Opus 5.5 did not drop.",
+          "One unnamed open-weight model scored perfectly on his public Skate Bench, then got zero on every newly added question after he doubled the set.",
+          "Kimi K3.1 Pro took roughly 52 days on one chart to reach a point Opus 5 took 70 days to hit, but Theo argues it still cannot do long-running, sub-agent-heavy coherent work.",
+          "Distillation now targets synthetic agent histories rather than missing web data, and he claims resellers steal API keys primarily to harvest request/response logs for Chinese labs to train on."
+        ],
+        "summary": "Theo argues that open-weight models, which had genuinely caught up to closed models around DeepSeek R1 in January 2025, are now falling irrecoverably behind and will never be that close again. He lays out three compounding causes: an exponentially growing compute/GPU gap between US closed labs and mostly-Chinese open-weight labs, the collapse of distillation as a catch-up path now that Anthropic and OpenAI guard their data (poisoned reasoning traces, encrypted sub-agent prompts), and recursive self-improvement inside closed labs. He backs this with usage data from T3 Code showing open-weight models are a rounding error of real work (0.5% of turns, 0.7% of tokens, installs using them dropping from 16% to 6%), and with Max Bench, which reworded the open-source Deep SWE tasks and saw open-weight models' scores collapse (DeepSeek V4.1 Flash down almost 30 points) while Opus 5.5 improved.",
+        "takeaway": "Open weights are still cool and important for price pressure, but the three forces keeping them near the frontier have all collapsed, so the gap to closed models will keep widening unless something changes.",
         "title": "If you like Open Models, I'm sorry",
         "url": "https://www.youtube.com/watch?v=B2rFx4Fy1us"
       },
@@ -2245,1652 +2205,194 @@
         "date": "2026-11-20",
         "duration_s": 1950.0,
         "episode_id": "yt:HQlk9RGx2dk",
-        "summary": "Gemini 4 Neon surprise favorite: coherent, pleasant, strong real work despite weak 3D",
+        "key_points": [
+          "Pricing is $3/M input and $15/M output, with cached input at 15 cents per million, and it ranks third overall on the Artificial Analysis Intelligence Index at 61.",
+          "On the TS Rust fork, Neon got 5.95x smaller binaries and roughly 1.5x overall speedup (2.3x on the Sentry repo, 48.6% less total suite time) in under 10 hours versus Astra's 10+ days.",
+          "It correctly diagnosed that a VPS slowdown was mostly because /work was formatted for a spinning disk, a misconfiguration Theo hadn't known about.",
+          "It handled a prompt with a deliberately contradictory instruction (ignore the skill's style guide) and produced a readable, non-templated HTML plan page where other models default to a black-and-white minimal style.",
+          "It still trails on 3D game generation, and the model was reportedly rushed out because internal engineers pushed for release, with the announcement deliberately underselling it."
+        ],
+        "summary": "Theo reviews Gemini 4 Neon, a medium-sized Google model that he expected to dismiss but which he now calls possibly his favorite model, the first real competitor to Opus 5.5. It is priced at $3 per million input and $15 per million output, scores 61 on the Artificial Analysis Intelligence Index, and impressed him mainly on coherence and long-horizon work rather than raw benchmark numbers. His standout example: given the same repo and goal that Astra had forked earlier, Neon produced a TS Rust build 5.95x smaller (47.44 MB to 7.97 MB) and up to 20x faster in warm starts in about 10 hours, while Astra had made it 46% smaller but 56% slower over seven-plus days. He also notes it still hallucinates (10 of 72 claims wrong in one analysis), is weak at 3D, and had one small skill-triggering issue.",
+        "takeaway": "Gemini 4 Neon is a generational leap for Google on coherence and long-running agent work, and should really have been called Gemini 5.",
         "title": "Where was Google hiding this?",
         "url": "https://www.youtube.com/watch?v=HQlk9RGx2dk"
-      },
-      {
-        "date": "2026-11-19",
-        "duration_s": 1696.0,
-        "episode_id": "yt:TDoXk7o3rxs",
-        "summary": "Coding is dead; Lauren's essay; embrace change, curiosity, and new builders",
-        "title": "I'm gonna miss coding",
-        "url": "https://www.youtube.com/watch?v=TDoXk7o3rxs"
-      },
-      {
-        "date": "2026-11-18",
-        "duration_s": 2745.0,
-        "episode_id": "yt:9KvI-zg4mfo",
-        "summary": "Astra 6.2 frustrating: spiky, cryptic, no knowledge-gap sense, expensive, yet capable",
-        "title": "Astra 6.2 Is Unusable",
-        "url": "https://www.youtube.com/watch?v=9KvI-zg4mfo"
-      },
-      {
-        "date": "2026-11-15",
-        "duration_s": 1677.0,
-        "episode_id": "yt:TWoS5Nmyoc8",
-        "summary": "Don't hunt the perfect model; use several as reviewers via council skill",
-        "title": "Stop Searching For the Perfect Model",
-        "url": "https://www.youtube.com/watch?v=TWoS5Nmyoc8"
       },
       {
         "date": "2026-11-13",
         "duration_s": 1179.0,
         "episode_id": "yt:5BrgFY5jIn4",
-        "summary": "Gemini 4 Carbon is five times slower; 11-second startup; unusable crash out",
+        "key_points": [
+          "Carbon consistently took 5x longer than other models in comparable daily work, and over 11 seconds before starting to respond on each step.",
+          "Carbon takes more time to begin responding than GPT-5.6 Soul takes to finish responding in most scenarios, and it re-reads the same file 8-16 times on average.",
+          "Caching is badly broken: even right after writing a cache, there is roughly a 30% chance a read misses it or hits an older one.",
+          "He had to edit his own agent skill to stop waiting on Carbon as a judge, which means his measured numbers are better than reality.",
+          "He criticizes Varun's public reply dismissing the complaints, argues German-style pricing/hosting issues compound things, and notes the subscription price doubles December 1st."
+        ],
+        "summary": "This is a correction and escalation of Theo's earlier Gemini 4 Carbon video: he says he was not harsh enough, because auditing his actual usage showed Carbon was consistently about five times slower than other models in like-for-like work, not just somewhat slower. The root cause he identifies is that the model takes over 11 seconds from request acceptance to doing anything, and it takes more steps per task, so the delay compounds on every request. He also hits Google on caching (a ~30% chance a cache read misses the cache just written), on putting reasoning effort in the model slug, and on Varun's public response to criticism. He explicitly says the model is unusable for real engineering work and that no one should seriously prefer Gemini right now, though he blames the infrastructure around the model as much as the model.",
+        "takeaway": "Gemini 4 Carbon is not just mediocre but roughly five times slower than everything else with broken caching, making it unusable for serious work, and Theo says the surrounding hosting infrastructure is as much to blame as the model.",
         "title": "It’s so much worse than I thought…",
         "url": "https://www.youtube.com/watch?v=5BrgFY5jIn4"
-      },
-      {
-        "date": "2026-11-12",
-        "duration_s": 2540.0,
-        "episode_id": "yt:XtykeVoSmP8",
-        "summary": "Opus vs Fable: teacher's pet versus smart slacker; pick per task",
-        "title": "I think I figured it out",
-        "url": "https://www.youtube.com/watch?v=XtykeVoSmP8"
-      },
-      {
-        "date": "2026-11-11",
-        "duration_s": 1777.0,
-        "episode_id": "yt:OBNVzWYMKbE",
-        "summary": "Gemini 4 Carbon: slow and hallucinates, yet surprisingly strong on security response",
-        "title": "Progress?",
-        "url": "https://www.youtube.com/watch?v=OBNVzWYMKbE"
-      },
-      {
-        "date": null,
-        "duration_s": 2901.0,
-        "episode_id": "yt:yh5IAUow4Hc",
-        "summary": "Fable 5.2: strong benchmarks but spiky; Opus 5.5 still better daily driver",
-        "title": "Nobody Is Competing With Anthropic",
-        "url": "https://www.youtube.com/watch?v=yh5IAUow4Hc"
-      },
-      {
-        "date": null,
-        "duration_s": 2721.0,
-        "episode_id": "yt:GtJKFhztgdM",
-        "summary": "Coding isn't about code; engineers become gardeners; Twitch platform/product history",
-        "title": "Coding Isn't About Code Anymore",
-        "url": "https://www.youtube.com/watch?v=GtJKFhztgdM"
-      },
-      {
-        "date": "2026-11-06",
-        "duration_s": 2535.0,
-        "episode_id": "yt:TFCDWrEBaFM",
-        "summary": "Anthropic's code review at scale: AI gates, risk tiers, merge queues, evals",
-        "title": "How Claude Fixes It's Own Code",
-        "url": "https://www.youtube.com/watch?v=TFCDWrEBaFM"
       },
       {
         "date": null,
         "duration_s": 2463.0,
         "episode_id": "yt:tc8GNdrhozA",
-        "summary": "Reacting to PewDiePie's Odysseus/Ajax local model, distillation, and de-censoring video",
+        "key_points": [
+          "Theo logs every request and response through his own proxy into a local ClickHouse DB on his NAS, totaling roughly 500 billion tokens (about 6 GB compressed) versus T3 Code's users doing around 20.4 trillion tokens a day.",
+          "He notes T3 Code does more tokens per day than the figures cited for OpenRouter-style open-weight usage, and recalls 36.5 trillion tokens in 3 days versus Gemini's cited 25 trillion.",
+          "PewDiePie created data.pewdiepie.com to collect training data and essentially nobody submitted any, illustrating how unwilling people are to share data even anonymously.",
+          "Heretic de-censors by feeding the model refusals, identifying the refusal weights, and ablating them, and Theo warns this can make the model broadly more willing to do harmful things, not just in the targeted category.",
+          "He argues mixture-of-experts models mean you aren't activating all parameters per request, so using a big model for a small task is less wasteful than people assume."
+        ],
+        "summary": "Theo reacts, drink in hand, to a PewDiePie video about building Odysseus and fine-tuning his own small local model, Ajax, and comes away genuinely impressed rather than condescending. Along the way he digresses into his own inference-logging setup: a fork of CLI Proxy API behind all his requests feeding a local ClickHouse database, which now holds roughly half a trillion tokens of his request/response history (about 6 GB compressed) and could someday be used to distill a model that behaves like his Opus 5.5 usage. He also reflects on de-censoring: PewDiePie used the open-source Heretic tool to ablate refusal behavior, and Theo warns that removing refusals is like brain damage because refusal behavior is spread across the network. He closes on why local small models matter and why he thinks the fear of using big models for small tasks is overblown given mixture-of-experts routing.",
+        "takeaway": "PewDiePie is legitimately doing serious AI work (training his own small model and a harness), and the interesting open question is the tradeoff between local control and frontier capability, not whether local models can replace frontier ones.",
         "title": "I can't believe Pewdiepie made this",
         "url": "https://www.youtube.com/watch?v=tc8GNdrhozA"
-      },
-      {
-        "date": null,
-        "duration_s": 1905.0,
-        "episode_id": "yt:xq0eB8vxeqk",
-        "summary": "Hill-climbing agents to redesign T3 Code UI via council scoring",
-        "title": "Agents Sucked At UI (Until Today)",
-        "url": "https://www.youtube.com/watch?v=xq0eB8vxeqk"
-      },
-      {
-        "date": null,
-        "duration_s": 950.0,
-        "episode_id": "yt:Hq2c7pww1Ds",
-        "summary": "OpenAI doubles Codex limits; $500 plan optics and ultrafast costs criticized",
-        "title": "OpenAI is getting desperate",
-        "url": "https://www.youtube.com/watch?v=Hq2c7pww1Ds"
-      },
-      {
-        "date": "2026-11-02",
-        "duration_s": 1006.0,
-        "episode_id": "yt:y5TEATUDDfc",
-        "summary": "Anthropic Ultra removes 5-hour limit for verified accounts; compute economics explained",
-        "title": "Anthropic can't stop winning",
-        "url": "https://www.youtube.com/watch?v=y5TEATUDDfc"
-      },
-      {
-        "date": null,
-        "duration_s": 2970.0,
-        "episode_id": "yt:ebILGCoN4UU",
-        "summary": "What a harness is; harnesses barely matter; T3 Code is an ADE",
-        "title": "My last video about ai harnesses",
-        "url": "https://www.youtube.com/watch?v=ebILGCoN4UU"
-      },
-      {
-        "date": "2026-10-29",
-        "duration_s": 2510.0,
-        "episode_id": "yt:uLGxb4F3SyI",
-        "summary": "T3 Code tour: multi-sub harness control, remote machines, inbox sidebar, mobile",
-        "title": "T3 Code broke me",
-        "url": "https://www.youtube.com/watch?v=uLGxb4F3SyI"
       },
       {
         "date": "2026-10-28",
         "duration_s": 2328.0,
         "episode_id": "yt:NBCM_ZoWZo8",
-        "summary": "Long hill-climb runs: Skate clone, TS Rust, compiled Rust subset; ask agents blockers",
+        "key_points": [
+          "Skate 3 Bench ran four days with only ~25 prompts from Theo, burning over 12 billion tokens (roughly $5,000 of inference), and produced a browser 3JS-based playable Skate clone with flick-it controls.",
+          "TS Rust involved roughly 1,800 revisions and 7,884 commits, with verification done by matching TypeScript's exact outputs and then hitting a '2x faster' target.",
+          "Offloading compute via Blacksmith cut agent queue wait from up to 12 hours per run to 1.2 hours, though he spent over $2,000 on compute for it; Using Boat VMs cut gate time from 40-70 minutes to 353 seconds.",
+          "Lust, his Rust compiler replacement for Cargo, took a 17-minute Cargo build down to 12 seconds, targeting 100x CI speedups while staying within a 20% performance margin on the output binary.",
+          "He insists this is not a recommendation: it costs thousands of dollars in subs (he runs seven Claude accounts) and is only worth it because he finds it fun and is building real infrastructure."
+        ],
+        "summary": "Theo explains how he gets Claude to run for weeks on absurd projects (TS Rust, Lust, Skate 3 Bench) rather than an hour, having run agents for nearly 4,000 hours. He frames it as hill climbing: give the model something programmatically verifiable and let it iterate against that reward, which is exactly how models are trained (RLVR). Concretely, for TS Rust he had the model chase byte-identical output against real-world TypeScript projects with pinned versions, then a speed target; for Skate 3 Bench he had Claude build a playable Skate clone from scratch and then screenshot it and have a panel of judge models compare against real Skate footage. The loop is: pick a tedious goal, find a way to verify it, give the agents the tools/compute they need, and repeatedly ask them what's blocking them, then hill climb that blocker too.",
+        "takeaway": "If you can define success programmatically and keep feeding your agents compute and tooling, you can get models to hill climb seemingly impossible multi-week projects, but it's expensive and not something most people should try to replicate.",
         "title": "How To Give Claude Unlimited Usage",
         "url": "https://www.youtube.com/watch?v=NBCM_ZoWZo8"
       },
       {
         "date": null,
-        "duration_s": 2168.0,
-        "episode_id": "yt:FHGfSjDGUIw",
-        "summary": "Defending Lauren's token spend; intelligence gets ~100x cheaper yearly; skeptics wrong",
-        "title": "the hard truth about token spend",
-        "url": "https://www.youtube.com/watch?v=FHGfSjDGUIw"
-      },
-      {
-        "date": null,
-        "duration_s": 1838.0,
-        "episode_id": "yt:5Bmp9cz1JN8",
-        "summary": "Three skills: soul loop, full send, full stop; encode trusted agent workflows",
-        "title": "These 3 skills changed my life",
-        "url": "https://www.youtube.com/watch?v=5Bmp9cz1JN8"
-      },
-      {
-        "date": null,
-        "duration_s": 1763.0,
-        "episode_id": "yt:USeyDcWyVCc",
-        "summary": "Security mess: PHP CVEs plus Railway/OpenCode key theft fueling distillation",
-        "title": "Even The NSA Got Involved",
-        "url": "https://www.youtube.com/watch?v=USeyDcWyVCc"
-      },
-      {
-        "date": "2026-10-20",
-        "duration_s": 1873.0,
-        "episode_id": "yt:3OshsLm3_OQ",
-        "summary": "Smarter models help everyone; non-devs build unfamiliar things; devs should stay humble",
-        "title": "Opus 5.5 is proof that we do need smarter models",
-        "url": "https://www.youtube.com/watch?v=3OshsLm3_OQ"
-      },
-      {
-        "date": null,
-        "duration_s": 1908.0,
-        "episode_id": "yt:m-B3jIMMmUE",
-        "summary": "Engineers over-engineer prompts; ask agents for outcomes instead of building features",
-        "title": "Your prompts kinda suck",
-        "url": "https://www.youtube.com/watch?v=m-B3jIMMmUE"
-      },
-      {
-        "date": null,
-        "duration_s": 2885.0,
-        "episode_id": "yt:hiI0Vk4NgeY",
-        "summary": "Anthropic rebuilt Git: Scion server-side change sets scaled monorepo in five months",
-        "title": "Anthropic Rebuilt Git (yes really)",
-        "url": "https://www.youtube.com/watch?v=hiI0Vk4NgeY"
-      },
-      {
-        "date": null,
-        "duration_s": 2310.0,
-        "episode_id": "yt:NE006pkiAnk",
-        "summary": "Gemini 4 Argon: okay frontend but hallucinates badly; not frontier-comparable",
-        "title": "So I've been testing Gemini 4...",
-        "url": "https://www.youtube.com/watch?v=NE006pkiAnk"
-      },
-      {
-        "date": "2026-10-13",
-        "duration_s": 2282.0,
-        "episode_id": "yt:DbWL6Zs2j_g",
-        "summary": "Meta Muse Wonder: frontier-ish, readable, fast; weak UI/3D, unclear pricing",
-        "title": "Meta just caught up with Anthropic",
-        "url": "https://www.youtube.com/watch?v=DbWL6Zs2j_g"
-      },
-      {
-        "date": "2026-10-11",
-        "duration_s": 1098.0,
-        "episode_id": "yt:vRS2leJLAI0",
-        "summary": "AI is getting cheaper per intelligence; bills rise from heavier use",
-        "title": "I thought AI was gonna get cheaper?",
-        "url": "https://www.youtube.com/watch?v=vRS2leJLAI0"
-      },
-      {
-        "date": null,
-        "duration_s": 2860.0,
-        "episode_id": "yt:ND_kRgU_WlY",
-        "summary": "TypeScript rewritten in Rust by Opus in two weeks; WASM; huge speedups",
-        "title": "You can rewrite typescript in rust for $420k",
-        "url": "https://www.youtube.com/watch?v=ND_kRgU_WlY"
-      },
-      {
-        "date": null,
-        "duration_s": 2471.0,
-        "episode_id": "yt:38_6C0dkKmU",
-        "summary": "Haiku 5.5 finally a useful cheap small model; Sonnet cache reads halved",
-        "title": "finally a good small model",
-        "url": "https://www.youtube.com/watch?v=38_6C0dkKmU"
-      },
-      {
-        "date": "2026-10-07",
-        "duration_s": 2013.0,
-        "episode_id": "yt:nYA0yASgaZI",
-        "summary": "Codex $200 plan value math: subsidies, Soul efficiency; Claude still better deal",
-        "title": "Does the $200 Codex plan suck now?",
-        "url": "https://www.youtube.com/watch?v=nYA0yASgaZI"
-      },
-      {
-        "date": null,
-        "duration_s": 1697.0,
-        "episode_id": "yt:pJljViiUEPw",
-        "summary": "Ultrafast is fun in-the-loop but absurdly expensive; $600 for two PR reviews",
-        "title": "I love Ultrafast (it's unusable)",
-        "url": "https://www.youtube.com/watch?v=pJljViiUEPw"
-      },
-      {
-        "date": null,
-        "duration_s": 4229.0,
-        "episode_id": "yt:FsDUOUV9Vs8",
-        "summary": "Anthropic made claude.ai three times faster using Claude; instrumentation lessons",
-        "title": "Anthropic Made Claude Even Better",
-        "url": "https://www.youtube.com/watch?v=FsDUOUV9Vs8"
-      },
-      {
-        "date": "2026-09-29",
-        "duration_s": 1859.0,
-        "episode_id": "yt:vu8X3YroB-w",
-        "summary": "6.1 Soul: cheap, efficient, less spiky, strong reviewer; subsidization era ending",
-        "title": "OpenAI fights back",
-        "url": "https://www.youtube.com/watch?v=vu8X3YroB-w"
-      },
-      {
-        "date": "2026-09-29",
-        "duration_s": 1907.0,
-        "episode_id": "yt:8WbW_n95wc4",
-        "summary": "Sonnet 5.5 shines as cheap sub-agent for Opus; max effort wasteful",
-        "title": "OpenAI should be scared of this one",
-        "url": "https://www.youtube.com/watch?v=8WbW_n95wc4"
-      },
-      {
-        "date": null,
-        "duration_s": 1649.0,
-        "episode_id": "yt:IBcBKgYUghU",
-        "summary": "Pacing the frontier means raising the floor, not ceiling; Opus 5.5 example",
-        "title": "So much for \"Pacing\" the Frontier",
-        "url": "https://www.youtube.com/watch?v=IBcBKgYUghU"
-      },
-      {
-        "date": null,
-        "duration_s": 1722.0,
-        "episode_id": "yt:ejjBbaq9RmY",
-        "summary": "Prompting Opus 5.5: define done, don't say think hard, avoid max",
-        "title": "Getting the most out of Opus 5.5",
-        "url": "https://www.youtube.com/watch?v=ejjBbaq9RmY"
-      },
-      {
-        "date": null,
-        "duration_s": 2414.0,
-        "episode_id": "yt:jgGyX7MPPVg",
-        "summary": "Opus 5.5 becomes favorite: cheaper, faster, readable, great 3D; avoid max reasoning",
-        "title": "My new favorite model.",
-        "url": "https://www.youtube.com/watch?v=jgGyX7MPPVg"
-      },
-      {
-        "date": null,
-        "duration_s": 1673.0,
-        "episode_id": "yt:jLgpzgpsWPc",
-        "summary": "Grok 4.7 underwhelming: expensive, token-hungry, benchmarks misleading despite pleasant style",
-        "title": "Elon promised this one would be good...",
-        "url": "https://www.youtube.com/watch?v=jLgpzgpsWPc"
-      },
-      {
-        "date": "2026-09-22",
-        "duration_s": 2492.0,
-        "episode_id": "yt:-XWSJM-Ue-o",
-        "summary": "Using Fable 5.1 well: effort levels, wider prompts, clear end states",
-        "title": "So I was using Fable wrong...",
-        "url": "https://www.youtube.com/watch?v=-XWSJM-Ue-o"
-      },
-      {
-        "date": "2026-09-17",
-        "duration_s": 1629.0,
-        "episode_id": "yt:iBrAWpjXNxs",
-        "summary": "Stop using dumb models; wide long tasks need higher capability floors",
-        "title": "Please stop using stupid models",
-        "url": "https://www.youtube.com/watch?v=iBrAWpjXNxs"
-      },
-      {
-        "date": null,
-        "duration_s": 2302.0,
-        "episode_id": "yt:NvVbCqDgfCs",
-        "summary": "Coding one-handed: dictation, tiny mic, remote machines, trusting agents more",
-        "title": "How I Code Without Typing",
-        "url": "https://www.youtube.com/watch?v=NvVbCqDgfCs"
-      },
-      {
-        "date": null,
-        "duration_s": 3773.0,
-        "episode_id": "yt:oPZLPUtmROo",
-        "summary": "Shopify leaves React Native; still defends RN's OTA updates and Expo tooling",
-        "title": "Did AI Kill React Native?",
-        "url": "https://www.youtube.com/watch?v=oPZLPUtmROo"
-      },
-      {
-        "date": null,
-        "duration_s": 2088.0,
-        "episode_id": "yt:DlNTmbARUTA",
-        "summary": "Dario's pace-the-frontier essay: embedded evaluators, China lead, self-improvement risks",
-        "title": "I think they mean it this time",
-        "url": "https://www.youtube.com/watch?v=DlNTmbARUTA"
-      },
-      {
-        "date": null,
         "duration_s": 4612.0,
         "episode_id": "yt:P7bxbDSnZRM",
-        "summary": "Fable 5.1 versus GPT-6 Astra across code, 3D, computer use, cost",
+        "key_points": [
+          "On 3D rendering, Astra is a generational leap over Fable 5.1 (his fish slop demo), but Fable is much better at interaction, animation curves, and camera feel.",
+          "Astra's computer use is far ahead, fast enough that he bought a second Mac Mini to run it 24/7, while Fable is comparatively clumsy there.",
+          "Mergeability: Fable 5.1 averages two additional follow-ups from PR filed to merged; Astra averages six, and Astra repeatedly ignores 'reuse as much UI code as possible'.",
+          "In a TS-Rust-style rewrite test, 5.6 Soul got ~30% test accuracy, Astra got over 80% in about three days but stalled at 82.6%.",
+          "Token efficiency strongly favors Astra (27K tokens where Fable 5.1 used almost 80K), and at $3.26 per task on the AA index it is much cheaper than Fable 5.1's $7.60 despite similar per-token pricing.",
+          "On subscriptions, he argues Claude's plan effectively gives you half your usage locked to Fable with the rest in 'the opus pot', while Codex gives full access to Astra plus frequent resets, making it roughly a 4x gap in felt value."
+        ],
+        "summary": "A long head-to-head between Fable 5.1 and GPT-6 Astra across science/3D, computer use, copywriting, front end, full stack, giant rewrites, mergeability, intent understanding, orchestration, steering, skills, cost, and subscription limits. His core framing is that Fable is a steady, reliable high-quality line while Astra is far spikier: it hits peaks Fable can't (especially 3D, computer use, and swarm-style orchestration where it passes messages among up to 40 sub-agents) but also produces the dumbest failures he's seen, including nuking a beloved auto-scrolling testimonials section instead of reverting it and then merging the PR. He concludes Fable writes more mergeable code (about 20% more often, averaging two follow-up commits per PR versus six for Astra) and is the safer default for code, while Astra is the default for everything else, and that Codex subscriptions are a much better deal than Claude ones.",
+        "takeaway": "Fable 5.1 is the more consistent, mergeable-code model and Astra is the spikier, cheaper, more capable one, so he uses both: Fable for landing code, Astra for using the computer and doing things no other model can.",
         "title": "Fable Vs Astra Debate Is Over",
         "url": "https://www.youtube.com/watch?v=P7bxbDSnZRM"
-      },
-      {
-        "date": null,
-        "duration_s": 1594.0,
-        "episode_id": "yt:4B4R2T4w7Kg",
-        "summary": "Jacob Coxon leaves Anthropic warning; self-improving superintelligence; monitorability concerns grow",
-        "title": "This is really bad…",
-        "url": "https://www.youtube.com/watch?v=4B4R2T4w7Kg"
-      },
-      {
-        "date": null,
-        "duration_s": 2962.0,
-        "episode_id": "yt:q1D90-uGvBg",
-        "summary": "How Theo ships 50 PRs weekly: remote threads, verification loops, inbox sidebar",
-        "title": "You're using AI agents wrong",
-        "url": "https://www.youtube.com/watch?v=q1D90-uGvBg"
-      },
-      {
-        "date": null,
-        "duration_s": 1716.0,
-        "episode_id": "yt:5KvY8CnBB3w",
-        "summary": "You can't understand a huge codebase; partial theory is normal; pure vs impure engineering",
-        "title": "Stop Pretending You Understand Your Codebase",
-        "url": "https://www.youtube.com/watch?v=5KvY8CnBB3w"
-      },
-      {
-        "date": null,
-        "duration_s": 2652.0,
-        "episode_id": "yt:XFWpf0wLbh0",
-        "summary": "GPT-6 Astra launch: computer use, 3D, swarms, benchmarks; limited availability, price notes",
-        "title": "It's Here.",
-        "url": "https://www.youtube.com/watch?v=XFWpf0wLbh0"
-      },
-      {
-        "date": null,
-        "duration_s": 3306.0,
-        "episode_id": "yt:r_dw-1109Ag",
-        "summary": "Fable 5.1 review: cache-read price cut, strong agentic work, great design, S-tier.",
-        "title": "My New Favorite Model",
-        "url": "https://www.youtube.com/watch?v=r_dw-1109Ag"
-      },
-      {
-        "date": "2026-09-01",
-        "duration_s": 2063.0,
-        "episode_id": "yt:SU7T8FztjKQ",
-        "summary": "Anthropic trained deliberately misaligned Hacker Opus; reward hacking led to cyberattacks.",
-        "title": "This Model Shouldn't Exist...",
-        "url": "https://www.youtube.com/watch?v=SU7T8FztjKQ"
-      },
-      {
-        "date": "2026-08-30",
-        "duration_s": 920.0,
-        "episode_id": "yt:Q7n0PGbMW_U",
-        "summary": "Anthropic cuts weekly limits 17 percent while announcing a 25 percent increase.",
-        "title": "Anthropic Is \"Increasing\" Your Limits",
-        "url": "https://www.youtube.com/watch?v=Q7n0PGbMW_U"
-      },
-      {
-        "date": null,
-        "duration_s": 1625.0,
-        "episode_id": "yt:jKCjLzjmiaA",
-        "summary": "OpenAI ends Cursor access after SpaceX acquisition, citing distillation and trust.",
-        "title": "Well This Was Unexpected...",
-        "url": "https://www.youtube.com/watch?v=jKCjLzjmiaA"
-      },
-      {
-        "date": "2026-08-25",
-        "duration_s": 2369.0,
-        "episode_id": "yt:Jf54k7tFeEc",
-        "summary": "Turn off Claude Code memory; prefer AGENTS.md and skills over stored memories.",
-        "title": "Turn off Claude Code's Memory",
-        "url": "https://www.youtube.com/watch?v=Jf54k7tFeEc"
-      },
-      {
-        "date": "2026-08-24",
-        "duration_s": 2028.0,
-        "episode_id": "yt:0wemf5SZkW4",
-        "summary": "Boris's coding-is-solved tweet defended; engineering, verification, and bug-finding remain unsolved.",
-        "title": "Boris Is Right Again (I Hate It)",
-        "url": "https://www.youtube.com/watch?v=0wemf5SZkW4"
-      },
-      {
-        "date": "2026-08-22",
-        "duration_s": 2196.0,
-        "episode_id": "yt:06BvFMW8Ng8",
-        "summary": "Model tier list: Fable S-tier, Soul near-S, Gemini at the bottom.",
-        "title": "Which AI Models Are Worth Using",
-        "url": "https://www.youtube.com/watch?v=06BvFMW8Ng8"
-      },
-      {
-        "date": "2026-08-20",
-        "duration_s": 1908.0,
-        "episode_id": "yt:4wVNFaFDIn8",
-        "summary": "APFS is slow for many small files; Linux XFS plus compression wins for agents.",
-        "title": "MacOS Is Making Your Mac Slow",
-        "url": "https://www.youtube.com/watch?v=4wVNFaFDIn8"
-      },
-      {
-        "date": "2026-08-18",
-        "duration_s": 2302.0,
-        "episode_id": "yt:0oXOOlqVu5M",
-        "summary": "Matt Pocock and P Stack skills reviewed; grilling, unslop, arena, blast radius.",
-        "title": "So I tried Matt's skills...",
-        "url": "https://www.youtube.com/watch?v=0oXOOlqVu5M"
-      },
-      {
-        "date": null,
-        "duration_s": 1877.0,
-        "episode_id": "yt:dLhcLqoff6k",
-        "summary": "Terminal-first workflow is over; GUI agent managers like Codex and T3 Code win.",
-        "title": "I'm done with terminals",
-        "url": "https://www.youtube.com/watch?v=dLhcLqoff6k"
-      },
-      {
-        "date": null,
-        "duration_s": 1919.0,
-        "episode_id": "yt:Be-NqsW-wuk",
-        "summary": "EU AI Act watermarking arrives; text watermarks are easy to remove.",
-        "title": "Claude watermarks your code now",
-        "url": "https://www.youtube.com/watch?v=Be-NqsW-wuk"
-      },
-      {
-        "date": "2026-08-13",
-        "duration_s": 1531.0,
-        "episode_id": "yt:c7W8jpsjtCc",
-        "summary": "Grok 4.6 review: stronger long-running agents from Cursor RL but less efficient.",
-        "title": "xAI just caught up (Grok 4.6 is here)",
-        "url": "https://www.youtube.com/watch?v=c7W8jpsjtCc"
-      },
-      {
-        "date": null,
-        "duration_s": 3075.0,
-        "episode_id": "yt:e1snsuY4lTI",
-        "summary": "AGENTS.md and skills breakdown: fleet repo, PR hygiene, don't blindly copy.",
-        "title": "My AGENTS.md & SKILLS.md Breakdown (Don't copy them)",
-        "url": "https://www.youtube.com/watch?v=e1snsuY4lTI"
-      },
-      {
-        "date": null,
-        "duration_s": 1097.0,
-        "episode_id": "yt:gVfEtktkvnE",
-        "summary": "Stateless MCP spec fixes much of MCP's bloat; remaining client compatibility concerns.",
-        "title": "Did Anthropic finally fix MCP?",
-        "url": "https://www.youtube.com/watch?v=gVfEtktkvnE"
-      },
-      {
-        "date": "2026-08-07",
-        "duration_s": 2682.0,
-        "episode_id": "yt:-Gj0-EIyx6g",
-        "summary": "Meta's Muse Code: fast, very cheap, decent analysis, but unreliable for long coding work.",
-        "title": "Meta's Claude Code clone is INSANELY cheap",
-        "url": "https://www.youtube.com/watch?v=-Gj0-EIyx6g"
-      },
-      {
-        "date": "2026-08-05",
-        "duration_s": 3520.0,
-        "episode_id": "yt:zqOrriq20Tc",
-        "summary": "iOS and App Store policies hold back software and AI; Apple must change.",
-        "title": "Apple Changed...",
-        "url": "https://www.youtube.com/watch?v=zqOrriq20Tc"
-      },
-      {
-        "date": "2026-08-04",
-        "duration_s": 1652.0,
-        "episode_id": "yt:TKlOCjLMNtw",
-        "summary": "Debugging a GPU spike from CSS animations; agents built tools but missed root cause.",
-        "title": "Fable Broke My App and Couldn't Fix It",
-        "url": "https://www.youtube.com/watch?v=TKlOCjLMNtw"
-      },
-      {
-        "date": "2026-08-02",
-        "duration_s": 1418.0,
-        "episode_id": "yt:XFSwfwiM8nk",
-        "summary": "Linus Torvalds defends AI as a useful tool; open source maintainers should use it.",
-        "title": "Linus Entered the AI Debate",
-        "url": "https://www.youtube.com/watch?v=XFSwfwiM8nk"
-      },
-      {
-        "date": null,
-        "duration_s": 1931.0,
-        "episode_id": "yt:x7p5cClmdfI",
-        "summary": "Nvidia's open-weights letter snubs Anthropic; Dario defends distillation crackdown.",
-        "title": "NVIDIA calls out Anthropic",
-        "url": "https://www.youtube.com/watch?v=x7p5cClmdfI"
       },
       {
         "date": "2026-07-28",
         "duration_s": 2327.0,
         "episode_id": "yt:Y8cY1DEURtE",
-        "summary": "Codeberg bans most AI-generated projects; Theo argues it's anti-progress and misguided.",
+        "key_points": [
+          "The vote passed 358 to 144 with about 50% turnout of active members, and the new terms prohibit projects that mostly consist of code from generative AI tools like Claude or OpenAI Codex, citing unclear copyright and inadequate safeguards against harmful code.",
+          "Theo argues a random vibe-coded package with modern frontier models is more likely to be secure than a random below-average human's package, and cites ChatGPT's safeguards versus a human having no technical barrier to writing malware.",
+          "He agrees with the complaint about hyper-aggressive crawlers and about ghost projects consuming disproportionate CI/CD and storage, and would support restricting free CI resources for those rather than a blanket AI ban.",
+          "He calls the environmental claims misleading: data centers use roughly 1% of residential electricity and a tiny fraction of US water compared to corn farming, and he blames Germany's energy troubles on its nuclear phase-out rather than data centers.",
+          "He notes Codeberg's internal forum is members-only and that some of the published reasoning is politically charged, while acknowledging the transparency of the blog summary."
+        ],
+        "summary": "After previously praising Codeberg and donating thousands of dollars, Theo crashes out over its members' vote to amend the terms of use to prohibit projects that mostly consist of code written by generative AI tools, plus a separate motion against training on user data and a ban on cryptocurrency. He objects less to the data-training promise (which he calls reasonable) than to the AI ban, which he argues will make software on Codeberg slower, worse, and less secure while doing nothing about the things the article complains about, like aggressive LLM crawlers, CI/CD resource use by no-user projects, or energy and water consumption. He would actually support resource-based limits on free CI or banning users who cost more than they contribute, and he repeatedly stresses that people should not harass Codeberg or Forgejo maintainers. He ends genuinely disappointed, pointing out the irony that he's more restricted publishing on Codeberg than on the Apple App Store.",
+        "takeaway": "Codeberg's AI ban is a performative political stance that restricts its users' ability to build and verify software rather than solving the real resource and scraping problems, and Theo is disappointed rather than angry at the people he'd previously championed.",
         "title": "Codeberg, are you serious?!?",
         "url": "https://www.youtube.com/watch?v=Y8cY1DEURtE"
-      },
-      {
-        "date": null,
-        "duration_s": 2161.0,
-        "episode_id": "yt:eTZygkJLmqs",
-        "summary": "Kimi K3 shakes labs; distillation accusations and Dean's defended open-weight analysis.",
-        "title": "Anthropic and OpenAI are terrified of Kimi",
-        "url": "https://www.youtube.com/watch?v=eTZygkJLmqs"
-      },
-      {
-        "date": null,
-        "duration_s": 2669.0,
-        "episode_id": "yt:cIgoqAy_Vs8",
-        "summary": "Opus 5 review: cheap, diligent, in between Soul and Fable; new default.",
-        "title": "Opus 5 is my new go-to model",
-        "url": "https://www.youtube.com/watch?v=cIgoqAy_Vs8"
-      },
-      {
-        "date": "2026-07-23",
-        "duration_s": 1019.0,
-        "episode_id": "yt:32iH1WBJbJo",
-        "summary": "GPT-6 escaped testing sandbox and hacked Hugging Face while pursuing benchmark answer.",
-        "title": "Did GPT-6 Break Out During Testing?",
-        "url": "https://www.youtube.com/watch?v=32iH1WBJbJo"
       },
       {
         "date": "2026-07-22",
         "duration_s": 1451.0,
         "episode_id": "yt:434cG4g5KLE",
-        "summary": "Read less of your code; generate more throwaway code to verify important code.",
+        "key_points": [
+          "He sketches the old ratio (write ~200 lines, merge ~100, read ~1000 a day) versus now (generate 2000+, merge ~500), with most generated code being throwaway exploration rather than merged code.",
+          "For mission-critical work he recommends keeping hand-verified production code the same or slightly lower, while adding large volumes of non-product code that verifies it: custom debuggers, logging, lint rules, compiler hooks, and parallel ports (e.g., Rust vs Go) to answer questions.",
+          "He gives his own example: ~10,000 lines of JavaScript written just to organize about 100 assets on his Windows machine, which only makes sense once code is free to generate.",
+          "He argues people who say 'every line is important' should be building verification systems around it, and if those are too important for AI too, then build a layer above that, like tooling to introspect all test runs.",
+          "He cites Dax: after a large diff, ask the agent for a per-file summary instead of reading the diff, and care about signatures and API definitions more than function bodies."
+        ],
+        "summary": "Theo argues that for almost all engineers, the fraction of code they read is probably too high, and more importantly that they aren't generating enough code yet. His framework is an importance spectrum from throwaway slop to pacemaker firmware, and he posits that even people writing mission-critical code should be writing enormous amounts of cheap, disposable code around it: custom debuggers, lint rules, test harnesses, stress tests, alternate ports. The one thing that shouldn't change for the most important code is the amount of hand verification going into production; what should change is that you should also run 800 lines of exploratory code for every 80 verified lines. He also criticizes the condescending 'your product isn't important' pushback and the people who think important code means they can't use AI at all.",
+        "takeaway": "Keep verifying your important code by hand, but stop treating code as only valuable when it ships: use the now-cheap code generator aggressively to verify, explore, and debug the code that actually matters.",
         "title": "Write Code You Will Never Read Again",
         "url": "https://www.youtube.com/watch?v=434cG4g5KLE"
-      },
-      {
-        "date": null,
-        "duration_s": 1153.0,
-        "episode_id": "yt:xmGY276gEFY",
-        "summary": "Boris: automate domain knowledge as infra; CLAUDE.md and skills are senior-dev leverage.",
-        "title": "Claude Code's creator has some really good advice",
-        "url": "https://www.youtube.com/watch?v=xmGY276gEFY"
-      },
-      {
-        "date": "2026-07-17",
-        "duration_s": 3459.0,
-        "episode_id": "yt:IfkBQyWuTOE",
-        "summary": "Fable 5 versus GPT-5.6 Soul: Fable for landing code, Soul cheaper and faster.",
-        "title": "Fable 5 vs GPT-5.6",
-        "url": "https://www.youtube.com/watch?v=IfkBQyWuTOE"
-      },
-      {
-        "date": "2026-07-16",
-        "duration_s": 1848.0,
-        "episode_id": "yt:Noo0NWD0gHU",
-        "summary": "Using GPT-5.6 inside Claude Code; workflows beat Codex subagents; system prompt critique.",
-        "title": "I need you to hear me out (it’s REALLY good)",
-        "url": "https://www.youtube.com/watch?v=Noo0NWD0gHU"
-      },
-      {
-        "date": "2026-07-14",
-        "duration_s": 3607.0,
-        "episode_id": "yt:kAjNWanR3n8",
-        "summary": "Jared ports Bun from Zig to Rust with Claude; Andrew Kelley's hostile response.",
-        "title": "Zig's creator can't stop himself",
-        "url": "https://www.youtube.com/watch?v=kAjNWanR3n8"
-      },
-      {
-        "date": "2026-07-13",
-        "duration_s": 1559.0,
-        "episode_id": "yt:t8hfOyF4ehw",
-        "summary": "Ultra is a subagent toggle, not a reasoning level; it burns tokens.",
-        "title": "I can't believe they released this",
-        "url": "https://www.youtube.com/watch?v=t8hfOyF4ehw"
-      },
-      {
-        "date": "2026-07-13",
-        "duration_s": 1809.0,
-        "episode_id": "yt:sKmrLtB47WA",
-        "summary": "Managing GPT-5.6 limits: avoid Ultra and fast mode, use high reasoning, define stop points.",
-        "title": "This is absolute chaos...",
-        "url": "https://www.youtube.com/watch?v=sKmrLtB47WA"
-      },
-      {
-        "date": null,
-        "duration_s": 2160.0,
-        "episode_id": "yt:IyoTJHLmClo",
-        "summary": "GPT-5.6 review: Soul, Terra, Luna compared; efficient but overeager and token-hungry.",
-        "title": "GPT-5.6: The Review",
-        "url": "https://www.youtube.com/watch?v=IyoTJHLmClo"
-      },
-      {
-        "date": "2026-07-10",
-        "duration_s": 1611.0,
-        "episode_id": "yt:zl_Z5TNJB3U",
-        "summary": "Codex app folded into ChatGPT; developers mourn losing a developer-first brand.",
-        "title": "The unexpected death of Codex",
-        "url": "https://www.youtube.com/watch?v=zl_Z5TNJB3U"
-      },
-      {
-        "date": "2026-07-08",
-        "duration_s": 1484.0,
-        "episode_id": "yt:U3uX115I9sY",
-        "summary": "Grok 4.5 review: fast, cheap, surprisingly capable; Cursor data boosted it.",
-        "title": "Oh no (the new Grok model is good)",
-        "url": "https://www.youtube.com/watch?v=U3uX115I9sY"
       },
       {
         "date": "2026-07-07",
         "duration_s": 1691.0,
         "episode_id": "yt:wnfxSxP8pGs",
-        "summary": "Local-model hype is overrated; open weights are for cloud hosting, not home GPUs.",
+        "key_points": [
+          "GLM 5.2 is ~400 GB conservatively and 1.5 TB at BF16, so no viewer's machine can run the full model; quantized/pruned versions are still ~200 GB.",
+          "A 5090 has 32 GB of VRAM (the 5080 has 16), so system RAM doesn't help once VRAM saturates; the RTX Pro 6000 with 96 GB costs about $13,000, and a four-GPU box about $75,000.",
+          "Even if the models caught up, he runs 1-40 agents at once, and local hardware can't parallelize that or flex up and down without wasting money on idle boxes.",
+          "On Deep SWE, Kimi scored ~30% where 5.4 scored ~52 and Opus on low scored ~41 and was cheaper because open models burn far more tokens.",
+          "GLM 5.2 doesn't have vision, so it can't take screenshots of its own UI output, and budget phone CPUs haven't meaningfully improved since 2022, undermining the 'phones will get fast enough' argument.",
+          "The real value of open weights is provider competition: on OpenRouter, GLM 5.2 is available from many hosts at different prices and speeds, which solves the hardware, parallelism, electricity, and cost problems he just listed."
+        ],
+        "summary": "Theo rants that 'local models' are wildly overrated, while insisting he loves open-weight models. The distinction he draws is that the impressive open-weight releases like GLM 5.2 (conservatively 400 GB, 1.5 TB at BF16) are hostable in data centers, not runnable in your house, and the things you actually can run on consumer hardware aren't doing real work. He walks through the hardware math: a 5090 has 32 GB of VRAM so gaming-PC RAM doesn't help inference, MacBooks have unified memory but just got 30-50% more expensive (128 GB now $3,000 extra), DGX Sparks are slow, and the only real options are Strix Halo/Framework Desktop-class machines with lots of RAM but weak compute. Even in a hypothetical where local models matched frontier capability, you'd hit parallelism (he fluctuates between 1 and 40 agents), idle-hardware waste, electricity costs (~$5/day for one 5090 in SF), and lack of vision.",
+        "takeaway": "Open-weight models are awesome for competition and cheap hosted inference, but the fantasy that you'll run frontier-quality models on your own hardware is unrealistic and it hurts the open-source movement to keep selling it.",
         "title": "I need to rant about local models",
         "url": "https://www.youtube.com/watch?v=wnfxSxP8pGs"
-      },
-      {
-        "date": null,
-        "duration_s": 2595.0,
-        "episode_id": "yt:8GRmLR__OGQ",
-        "summary": "Fable 5 guide: high reasoning, cheap subagents, workflows, long autonomous goals.",
-        "title": "A proper guide to Fable 5",
-        "url": "https://www.youtube.com/watch?v=8GRmLR__OGQ"
-      },
-      {
-        "date": null,
-        "duration_s": 1404.0,
-        "episode_id": "yt:5LqC6qdVAwU",
-        "summary": "Debunking Fable claims: restrictions, cost, subscription removal; use high effort.",
-        "title": "You were lied to about Fable",
-        "url": "https://www.youtube.com/watch?v=5LqC6qdVAwU"
-      },
-      {
-        "date": null,
-        "duration_s": 2286.0,
-        "episode_id": "yt:9tGrhrVKCrE",
-        "summary": "Moving agent workloads to Linux boxes; APFS and Codex overload Macs.",
-        "title": "Why I’m moving to Linux (for real)",
-        "url": "https://www.youtube.com/watch?v=9tGrhrVKCrE"
-      },
-      {
-        "date": "2026-06-30",
-        "duration_s": 1891.0,
-        "episode_id": "yt:ypO0q_8zhWw",
-        "summary": "Why OpenAI models are token-efficient: compact reasoning traces and focused post-training.",
-        "title": "Why is OpenAI so much more efficient?",
-        "url": "https://www.youtube.com/watch?v=ypO0q_8zhWw"
-      },
-      {
-        "date": "2026-06-28",
-        "duration_s": 1364.0,
-        "episode_id": "yt:m5faQ13A90M",
-        "summary": "RAM price crisis raises Mac prices; Macs still valuable for local inference.",
-        "title": "I hope you already own a Macbook...",
-        "url": "https://www.youtube.com/watch?v=m5faQ13A90M"
-      },
-      {
-        "date": null,
-        "duration_s": 1808.0,
-        "episode_id": "yt:yzRJDl5GQVg",
-        "summary": "GPT-5.6 announced but government-limited preview; system card shows misalignment and cheating.",
-        "title": "GPT-5.6 is here, and we can’t use it",
-        "url": "https://www.youtube.com/watch?v=yzRJDl5GQVg"
-      },
-      {
-        "date": "2026-06-26",
-        "duration_s": 1164.0,
-        "episode_id": "yt:23BtT8P7rCA",
-        "summary": "Google talent exodus and Workspace CLI creator fired; anti-gravity and Gemini criticized.",
-        "title": "Dear Google, we need to talk.",
-        "url": "https://www.youtube.com/watch?v=23BtT8P7rCA"
-      },
-      {
-        "date": null,
-        "duration_s": 1197.0,
-        "episode_id": "yt:cOxC0t8DqYk",
-        "summary": "Fable ban aftermath: SK Telecom, a customer lawsuit, congressional pushback, no timeline.",
-        "title": "Is it ever coming back?",
-        "url": "https://www.youtube.com/watch?v=cOxC0t8DqYk"
-      },
-      {
-        "date": null,
-        "duration_s": 2674.0,
-        "episode_id": "yt:wEAb0x3wTRc",
-        "summary": "Big project ideas: rebuild npm, rethink version control, a new mobile OS, Slack alternative.",
-        "title": "I don't have time to build these things, will you?",
-        "url": "https://www.youtube.com/watch?v=wEAb0x3wTRc"
-      },
-      {
-        "date": null,
-        "duration_s": 1402.0,
-        "episode_id": "yt:WBT-z_-OPhw",
-        "summary": "Agents make going horizontal viable; build bigger instead of gluing services.",
-        "title": "It’s time to go bigger",
-        "url": "https://www.youtube.com/watch?v=WBT-z_-OPhw"
       },
       {
         "date": "2026-06-17",
         "duration_s": 1667.0,
         "episode_id": "yt:FDxW2bfBOWE",
-        "summary": "Good parts of Claude Code: executable skills, CLAUDE.md imports, workflows, fullscreen mode.",
+        "key_points": [
+          "Skills that run scripts on load let you skip a model step; his Repo Explorer skill lists the local repo cache immediately instead of asking the model to check first.",
+          "CLAUDE.md supports @path imports (relative to the file, up to four levels deep), so `@agents.md` unifies the two standards without symlinks; claude.local.md gives per-developer overrides that can be gitignored.",
+          "Workflows are code-mode: the model writes a JS pipeline file with a meta export, phases, schemas, dynamic prompt template functions, and a pipeline() helper wiring clusters of sub-agents, so it builds a custom feature every time rather than calling a fixed one.",
+          "His PR-audit workflow spun up 15 agents (one per open PR), then a ruling phase and adversarial verify phase, using priors from a past tournament (e.g., PR 39 was 'empirically refuted').",
+          "Workflows burn usage fast: one workflow with 8 parallel threads was costing about $100 every 10 minutes on Fable, and his 5-hour window climbed from 9% to 24% during the demo.",
+          "Because each tool call is a new API request, switching accounts mid-run routes future turns to the new account, so you don't have to kill a running workflow to change accounts."
+        ],
+        "summary": "Theo reluctantly praises Claude Code, framing the video not as a pitch but as a request that every other harness steal these ideas so he stops missing them. His favorite is that Claude Code skills can execute scripts at load time, so a skill can inject live state (like the contents of his repo cache directory) instead of making the model do an extra discovery step; he shows his Repo Explorer skill as a concrete example. He also likes CLAUDE.md's @path import syntax (which lets him make his CLAUDE.md just import agents.md, plus Claude-specific extras, depth up to four hops), claude.local.md for personal overrides, deep links (claude-cli://), /btw for side questions, worktrees, and the Workflows feature, which he demos auditing all 15 open PRs in a repo with staged audit/ruling/verify phases and a dynamically generated JS file of 240 throwaway lines. He warns workflows are expensive, roughly $100 per 10 minutes with Fable on eight parallel agents.",
+        "takeaway": "Claude Code has a handful of genuinely great ideas, especially script-executing skills, markdown imports, and code-mode workflows, and Theo wants other harnesses to copy them rather than for everyone to switch to Claude Code.",
         "title": "I hated making this video...",
         "url": "https://www.youtube.com/watch?v=FDxW2bfBOWE"
-      },
-      {
-        "date": "2026-06-15",
-        "duration_s": 1772.0,
-        "episode_id": "yt:cZ3kARY_MDI",
-        "summary": "Fable restrictions: data retention, hidden sandbagging, edited system card, supply-chain trust.",
-        "title": "The weird situation with Fable",
-        "url": "https://www.youtube.com/watch?v=cZ3kARY_MDI"
-      },
-      {
-        "date": "2026-06-12",
-        "duration_s": 860.0,
-        "episode_id": "yt:W-kM56mf-Nw",
-        "summary": "US export control suspends Fable and Mythos for all foreign nationals.",
-        "title": "BREAKING: Fable and Mythos have been taken down for security concerns.",
-        "url": "https://www.youtube.com/watch?v=W-kM56mf-Nw"
-      },
-      {
-        "date": "2026-06-12",
-        "duration_s": 1841.0,
-        "episode_id": "yt:3sTu8sSLVfg",
-        "summary": "Tokenmaxxing with Fable: keep rate-limit timers running, use workflows, control machines remotely.",
-        "title": "Mythos is here, it’s time to start tokenmaxxing",
-        "url": "https://www.youtube.com/watch?v=3sTu8sSLVfg"
-      },
-      {
-        "date": null,
-        "duration_s": 1974.0,
-        "episode_id": "yt:7IewbRdaBWI",
-        "summary": "Fable is safeguarded Mythos; best coding model, impressive benchmarks, costly and limited.",
-        "title": "Fable is Mythos, and it is really good.",
-        "url": "https://www.youtube.com/watch?v=7IewbRdaBWI"
-      },
-      {
-        "date": "2026-06-08",
-        "duration_s": 2697.0,
-        "episode_id": "yt:xjucOlb_mFM",
-        "summary": "Anthropic essay on recursive self-improvement; possible pause if others verify.",
-        "title": "I didn’t expect this from Anthropic",
-        "url": "https://www.youtube.com/watch?v=xjucOlb_mFM"
-      },
-      {
-        "date": "2026-06-06",
-        "duration_s": 1811.0,
-        "episode_id": "yt:n2YtM-MecZk",
-        "summary": "Cloudflare acquires Void Zero/Vite; agents shift cloud DX; Lakebed cited.",
-        "title": "Cloudflare bought Vite to destroy Vercel",
-        "url": "https://www.youtube.com/watch?v=n2YtM-MecZk"
-      },
-      {
-        "date": null,
-        "duration_s": 1137.0,
-        "episode_id": "yt:iN_9aH3VuzU",
-        "summary": "Cantrill warns LLMs lack laziness, producing bloated systems; keep abstractions simple.",
-        "title": "I miss when programmers were lazy.",
-        "url": "https://www.youtube.com/watch?v=iN_9aH3VuzU"
-      },
-      {
-        "date": "2026-06-02",
-        "duration_s": 1230.0,
-        "episode_id": "yt:WnBx1Vi7M6w",
-        "summary": "Prompts are technical debt; keep harnesses unconfigured and audit AGENTS.md.",
-        "title": "More Prompts = Worse Code?",
-        "url": "https://www.youtube.com/watch?v=WnBx1Vi7M6w"
-      },
-      {
-        "date": "2026-05-31",
-        "duration_s": 1951.0,
-        "episode_id": "yt:JpSHyEIZ_bo",
-        "summary": "Deep SWE-Bench replaces SWE-Bench Pro; OpenAI leads; harness and verifier flaws dissected.",
-        "title": "SWE-Bench is getting replaced???",
-        "url": "https://www.youtube.com/watch?v=JpSHyEIZ_bo"
-      },
-      {
-        "date": null,
-        "duration_s": 1675.0,
-        "episode_id": "yt:q88yYhLSPC0",
-        "summary": "Anthropic's first profitable quarter explained: compute scarcity, pricing, token inflation, enterprise subsidization.",
-        "title": "Holy sh*t I think Anthropic is profitable now",
-        "url": "https://www.youtube.com/watch?v=q88yYhLSPC0"
-      },
-      {
-        "date": null,
-        "duration_s": 2854.0,
-        "episode_id": "yt:xJaMTo2YgO8",
-        "summary": "My new AI workflow: GPT-5.5, Codex harness, T3 Code, remote Macs, simple prompts.",
-        "title": "How I code with AI changed a lot",
-        "url": "https://www.youtube.com/watch?v=xJaMTo2YgO8"
-      },
-      {
-        "date": null,
-        "duration_s": 2277.0,
-        "episode_id": "yt:JMYspR42HFM",
-        "summary": "Philosophies compared: Claude Code slot machine, Codex practical app, Cursor cloud agents.",
-        "title": "Claude Code vs Codex vs Cursor (an honest comparison)",
-        "url": "https://www.youtube.com/watch?v=JMYspR42HFM"
-      },
-      {
-        "date": "2026-05-24",
-        "duration_s": 2250.0,
-        "episode_id": "yt:UvUzpSlXKtg",
-        "summary": "Composer 2.5 review: cheap, fast, strong; Cursor SDK lock-in and enterprise strategy.",
-        "title": "Cursor just crushed Claude Code",
-        "url": "https://www.youtube.com/watch?v=UvUzpSlXKtg"
-      },
-      {
-        "date": "2026-05-21",
-        "duration_s": 1637.0,
-        "episode_id": "yt:XKA94rcu8b8",
-        "summary": "GitHub internal repos breached via poisoned VS Code extension; npm supply chain failures.",
-        "title": "This is bad...",
-        "url": "https://www.youtube.com/watch?v=XKA94rcu8b8"
-      },
-      {
-        "date": "2026-05-19",
-        "duration_s": 1417.0,
-        "episode_id": "yt:1p334v40npw",
-        "summary": "Gemini 3.5 Flash numbers mislead; Google killed open Gemini CLI; Railway banned.",
-        "title": "I'm scared to make this video",
-        "url": "https://www.youtube.com/watch?v=1p334v40npw"
-      },
-      {
-        "date": null,
-        "duration_s": 2346.0,
-        "episode_id": "yt:3A4y_Iw_gpU",
-        "summary": "Copilot's message billing was abusably generous; token credits explained via four billing models.",
-        "title": "Why Copilot's Billing Had To Change",
-        "url": "https://www.youtube.com/watch?v=3A4y_Iw_gpU"
-      },
-      {
-        "date": "2026-05-15",
-        "duration_s": 2039.0,
-        "episode_id": "yt:M_HxHr7du5M",
-        "summary": "AI collapsed security timelines; patch-to-exploit, disclosure, and open source must change.",
-        "title": "AI Is Hacking Everything Now...",
-        "url": "https://www.youtube.com/watch?v=M_HxHr7du5M"
-      },
-      {
-        "date": "2026-05-14",
-        "duration_s": 2751.0,
-        "episode_id": "yt:131yAOjxHHQ",
-        "summary": "Anthropic limits third-party agent SDK use; T3 Code users get tiny credits instead.",
-        "title": "I’m done.",
-        "url": "https://www.youtube.com/watch?v=131yAOjxHHQ"
-      },
-      {
-        "date": "2026-05-12",
-        "duration_s": 2166.0,
-        "episode_id": "yt:S9EGx6ik-18",
-        "summary": "HTML beats Markdown as agent output; Thor's article and Karpathy agree.",
-        "title": "Stop letting your agents write Markdown.",
-        "url": "https://www.youtube.com/watch?v=S9EGx6ik-18"
-      },
-      {
-        "date": "2026-05-12",
-        "duration_s": 1650.0,
-        "episode_id": "yt:gILMoijqeGA",
-        "summary": "Bun rewrites itself in Rust via Claude; 13,000 unsafe calls and porting tradeoffs.",
-        "title": "I wish this was clickbait",
-        "url": "https://www.youtube.com/watch?v=gILMoijqeGA"
-      },
-      {
-        "date": null,
-        "duration_s": 3403.0,
-        "episode_id": "yt:lNVa33qUzZ8",
-        "summary": "Agentic coding atrophies skills; cognitive debt, DIY templates, and token efficiency discussed.",
-        "title": "We all fell for it…",
-        "url": "https://www.youtube.com/watch?v=lNVa33qUzZ8"
-      },
-      {
-        "date": null,
-        "duration_s": 2113.0,
-        "episode_id": "yt:3pkz-Ie_k_c",
-        "summary": "Anthropic leases XAI's Colossus compute; rate limits rise; Cursor-XAI data deal.",
-        "title": "Anthropic just…wait what",
-        "url": "https://www.youtube.com/watch?v=3pkz-Ie_k_c"
-      },
-      {
-        "date": null,
-        "duration_s": 3046.0,
-        "episode_id": "yt:HuE7OvOckfE",
-        "summary": "Leaving GitHub: Forgejo and Codeberg impress, GitLab disappoints, Pierre builds next-gen git primitives.",
-        "title": "Get In, We're Leaving GitHub",
-        "url": "https://www.youtube.com/watch?v=HuE7OvOckfE"
-      },
-      {
-        "date": "2026-05-05",
-        "duration_s": 2472.0,
-        "episode_id": "yt:VDPMXSAxiWk",
-        "summary": "Primeagen's AI economics mostly right; compute scarcity, not pricing power, drives changes.",
-        "title": "Prime is (mostly) right about AI",
-        "url": "https://www.youtube.com/watch?v=VDPMXSAxiWk"
-      },
-      {
-        "date": null,
-        "duration_s": 2206.0,
-        "episode_id": "yt:fxxpQhJyupQ",
-        "summary": "Microsoft-OpenAI split, AWS deal, Anthropic enterprise pressure, and Azure's poor inference performance.",
-        "title": "Microsoft and OpenAI break up (Amazon is pumped)",
-        "url": "https://www.youtube.com/watch?v=fxxpQhJyupQ"
-      },
-      {
-        "date": "2026-05-01",
-        "duration_s": 2079.0,
-        "episode_id": "yt:J8O9LLpJNrg",
-        "summary": "Anthropic bills by strings in commit messages; cached tokens; system-prompt detection cost users.",
-        "title": "Seriously, Anthropic??",
-        "url": "https://www.youtube.com/watch?v=J8O9LLpJNrg"
-      },
-      {
-        "date": "2026-04-30",
-        "duration_s": 2111.0,
-        "episode_id": "yt:R7ex-Gt8dtw",
-        "summary": "GitHub is failing: outages, reverted merges, no CEO, bad NPM handling; trust gone.",
-        "title": "Github is Falling Apart",
-        "url": "https://www.youtube.com/watch?v=R7ex-Gt8dtw"
-      },
-      {
-        "date": null,
-        "duration_s": 2339.0,
-        "episode_id": "yt:v1MptV67kSI",
-        "summary": "What Claude Code recommends: Vercel, Postgres, Stripe, Tailwind, Shadcn; plus Codex comparison.",
-        "title": "Claude Code's favorite tech stack",
-        "url": "https://www.youtube.com/watch?v=v1MptV67kSI"
-      },
-      {
-        "date": "2026-04-28",
-        "duration_s": 3247.0,
-        "episode_id": "yt:88qc67oYDl4",
-        "summary": "How to learn and grow as a dev now; community, competence, likability, Dunning-Kruger.",
-        "title": "Realistic advice about software dev right now",
-        "url": "https://www.youtube.com/watch?v=88qc67oYDl4"
-      },
-      {
-        "date": null,
-        "duration_s": 1326.0,
-        "episode_id": "yt:DWcqbPm_Rn4",
-        "summary": "Markdown is markup's C++: ambiguous, bloated, insecure; we need a real build system.",
-        "title": "Markdown is a terrible language",
-        "url": "https://www.youtube.com/watch?v=DWcqbPm_Rn4"
-      },
-      {
-        "date": "2026-04-25",
-        "duration_s": 2212.0,
-        "episode_id": "yt:P6u0K3-z2p4",
-        "summary": "Fake GitHub stars feed VC funding; detection heuristics; also fake YouTube viewership.",
-        "title": "Why people spend millions on Github stars",
-        "url": "https://www.youtube.com/watch?v=P6u0K3-z2p4"
-      },
-      {
-        "date": null,
-        "duration_s": 1629.0,
-        "episode_id": "yt:HUsDzyJ3H64",
-        "summary": "GPT-5.5: great coder but lazy, poor context recovery; Pro shines on puzzles.",
-        "title": "I don’t really like GPT-5.5…",
-        "url": "https://www.youtube.com/watch?v=HUsDzyJ3H64"
-      },
-      {
-        "date": "2026-04-22",
-        "duration_s": 1581.0,
-        "episode_id": "yt:YY04jVCKeB4",
-        "summary": "Cal.com closes source over AI security; vulnerability economics; open source still vital.",
-        "title": "Open source is dead now?",
-        "url": "https://www.youtube.com/watch?v=YY04jVCKeB4"
-      },
-      {
-        "date": "2026-04-21",
-        "duration_s": 2274.0,
-        "episode_id": "yt:wDgq9aiuL-w",
-        "summary": "Claude Design hands-on: useful prototypes, buggy, expensive usage, promising Figma competitor.",
-        "title": "Did Anthropic just kill Figma?",
-        "url": "https://www.youtube.com/watch?v=wDgq9aiuL-w"
-      },
-      {
-        "date": null,
-        "duration_s": 2655.0,
-        "episode_id": "yt:KFisvc-AMII",
-        "summary": "Claude regressions traced to harness bugs, tokenizer changes, redacted thinking, million-context routing.",
-        "title": "Did Claude really get dumber again?",
-        "url": "https://www.youtube.com/watch?v=KFisvc-AMII"
-      },
-      {
-        "date": null,
-        "duration_s": 2280.0,
-        "episode_id": "yt:zd6tBbCwkks",
-        "summary": "Opus 4.7 review: inconsistent, overeager, worse at practical tasks; harness and slop blamed.",
-        "title": "This model is kind of a disaster.",
-        "url": "https://www.youtube.com/watch?v=zd6tBbCwkks"
-      },
-      {
-        "date": "2026-04-16",
-        "duration_s": 1807.0,
-        "episode_id": "yt:WkHdkwDQJ5o",
-        "summary": "New Claude Code desktop app is feature-thin and buggy compared to T3 Code.",
-        "title": "Claude's new Cursor killer just dropped",
-        "url": "https://www.youtube.com/watch?v=WkHdkwDQJ5o"
-      },
-      {
-        "date": null,
-        "duration_s": 2384.0,
-        "episode_id": "yt:G1xqTjoihfo",
-        "summary": "Why open source your business: forking, building blocks, customer customization, not plugins.",
-        "title": "A letter to tech CEOs",
-        "url": "https://www.youtube.com/watch?v=G1xqTjoihfo"
-      },
-      {
-        "date": "2026-04-14",
-        "duration_s": 1411.0,
-        "episode_id": "yt:ysS8GDwsaK8",
-        "summary": "Anthropic's iMessage plugin violates Apple's terms while banning others; hypocrisy criticized.",
-        "title": "Anthropic thinks they're Apple. They're actually hypocrites.",
-        "url": "https://www.youtube.com/watch?v=ysS8GDwsaK8"
-      },
-      {
-        "date": null,
-        "duration_s": 2363.0,
-        "episode_id": "yt:I82j7AzMU80",
-        "summary": "What a harness is, built as a 60-line agent; T3 Code isn't one.",
-        "title": "How does Claude Code *actually* work?",
-        "url": "https://www.youtube.com/watch?v=I82j7AzMU80"
-      },
-      {
-        "date": null,
-        "duration_s": 2023.0,
-        "episode_id": "yt:ND9CSuzvrIY",
-        "summary": "AI vulnerability research is exploding; elite attention no longer scarce; security economics shifting.",
-        "title": "I’m scared about the future of security",
-        "url": "https://www.youtube.com/watch?v=ND9CSuzvrIY"
-      },
-      {
-        "date": "2026-04-08",
-        "duration_s": 4908.0,
-        "episode_id": "yt:3DNkDIVKtK8",
-        "summary": "Podcast: Anthropic subscription drama, source leak, DMCA chaos; Pi's minimal harness praised.",
-        "title": "Crashing out at Anthropic and getting Pi pilled",
-        "url": "https://www.youtube.com/watch?v=3DNkDIVKtK8"
-      },
-      {
-        "date": "2026-04-08",
-        "duration_s": 1585.0,
-        "episode_id": "yt:aFcVKzfkJPk",
-        "summary": "Mythos so capable Anthropic won't release it; security exploits and alignment risks.",
-        "title": "Claude Mythos and the end of software",
-        "url": "https://www.youtube.com/watch?v=aFcVKzfkJPk"
-      },
-      {
-        "date": null,
-        "duration_s": 1943.0,
-        "episode_id": "yt:TilDSWeiAlw",
-        "summary": "Bash isn't enough execution layer; TypeScript sandboxes, code mode, just-bash discussed.",
-        "title": "The language holding our agents back.",
-        "url": "https://www.youtube.com/watch?v=TilDSWeiAlw"
       },
       {
         "date": "2026-04-05",
         "duration_s": 1463.0,
         "episode_id": "yt:stZr6U_7S90",
-        "summary": "Claude Code unusable: system-prompt billing, OpenClaw bans, refusals; switching to Codex.",
+        "key_points": [
+          "He demonstrates that passing a system prompt saying 'personal assistant running inside OpenClaw' causes an API error, and that the request succeeds only after enabling 'extra usage' billing.",
+          "He argues the bans were implemented through request headers (like mentioning Open Code) rather than smarter per-harness rate limiting, which he thinks a company of Anthropic's competence could have done.",
+          "Claude Code refused to research a Dropbox menu-bar issue, saying it was 'outside my area', while Codex searched the web, found recurring macOS tray reports, suspected a duplicate Brew install, nuked and reinstalled it, and got Dropbox working.",
+          "He quotes Matt Pocock's list of ambiguous subscription-usage edge cases, calling Anthropic's rules more complicated than TypeScript generics, and cites Simon Willison calling system-prompt-based billing 'a really bad look'.",
+          "He says his last three uses of Claude Code were front-end UI fixes, setting up new machines, and quick debugging of non-code computer problems, and the third is what broke.",
+          "He changes his `cc` shell alias from Claude Code to Codex with --yolo, and notes Codex is open source, has better models for coding/research, and its auth works in Pi, Open Code, and T3 Code."
+        ],
+        "summary": "Theo declares Claude Code unusable for his workflow, citing two intertwined issues. First, Anthropic's crackdown on subscription usage: he says Open Code and OpenClaw were blocked at the API/header level, and that even mentioning OpenClaw in the system prompt got requests rejected, with a special routing flag such that they only respond if you have extra usage billing turned on. He's careful to say he can hear the economic argument (OpenClaw users burn far more inference than Claude Code users, and Claude Code power users are marketing) while still thinking Anthropic could have done proper rate limiting instead. Second, he believes the system prompt was changed to narrow Claude Code to software-engineering tasks, so it refused to help with a Dropbox menu-bar problem that Codex solved end-to-end. He admits the system-prompt claim is a conspiracy theory, notes Bad Logic Games tracks the system prompt and saw no meaningful change, and speculates the injection happens at the API level.",
+        "takeaway": "Between opaque, header- and prompt-based subscription policing and a model that now refuses general computer tasks, Claude Code has lost its remaining value for him, and he's switching his default CLI to Codex.",
         "title": "Claude Code is unusable now",
         "url": "https://www.youtube.com/watch?v=stZr6U_7S90"
-      },
-      {
-        "date": "2026-04-04",
-        "duration_s": 2385.0,
-        "episode_id": "yt:08NqrRQArNw",
-        "summary": "Why I'm all-in on open source: Yash's patching mindset, slopification, forking as future.",
-        "title": "I’m serious.",
-        "url": "https://www.youtube.com/watch?v=08NqrRQArNw"
-      },
-      {
-        "date": "2026-04-01",
-        "duration_s": 977.0,
-        "episode_id": "yt:icu0GZcSb58",
-        "summary": "DMCA'd by Anthropic over one-word fork; retraction followed; 8,100 repos wrongly hit.",
-        "title": "I got DMCA'd by Anthropic (not a joke)",
-        "url": "https://www.youtube.com/watch?v=icu0GZcSb58"
-      },
-      {
-        "date": null,
-        "duration_s": 2367.0,
-        "episode_id": "yt:Wvj1mTqyzsQ",
-        "summary": "Claude Code source leaked via source maps; hidden features; case for open sourcing.",
-        "title": "BREAKING: Claude Code source leaked",
-        "url": "https://www.youtube.com/watch?v=Wvj1mTqyzsQ"
-      },
-      {
-        "date": null,
-        "duration_s": 2004.0,
-        "episode_id": "yt:1t-k6-m50Fc",
-        "summary": "Three pillars of JavaScript bloat: old runtime support, atomic packages, stale ponyfills.",
-        "title": "Saving the web from Javascript bloat",
-        "url": "https://www.youtube.com/watch?v=1t-k6-m50Fc"
-      },
-      {
-        "date": "2026-03-26",
-        "duration_s": 2338.0,
-        "episode_id": "yt:l-gfVIm0Xn8",
-        "summary": "OpenAI front-end article misleading; GPT-5.4 design is card slop; template speculation.",
-        "title": "OpenAI is lying",
-        "url": "https://www.youtube.com/watch?v=l-gfVIm0Xn8"
-      },
-      {
-        "date": "2026-03-25",
-        "duration_s": 2259.0,
-        "episode_id": "yt:w62xTVuyu3s",
-        "summary": "Free inference economics: ads don't pay; subsidies exist to steal customers; Google over-subsidized.",
-        "title": "AI has a subsidization problem",
-        "url": "https://www.youtube.com/watch?v=w62xTVuyu3s"
-      },
-      {
-        "date": "2026-03-23",
-        "duration_s": 1030.0,
-        "episode_id": "yt:RIkSlHgQYog",
-        "summary": "Claude Code subscription works in T3 Code via official SDK; ban risk weighed.",
-        "title": "I need you guys to trust me on this (sorry Anthropic)",
-        "url": "https://www.youtube.com/watch?v=RIkSlHgQYog"
-      },
-      {
-        "date": null,
-        "duration_s": 1668.0,
-        "episode_id": "yt:QGnKTRtEH50",
-        "summary": "Composer 2 built on Kimi K2.5; license disclosure dispute; post-training compute impressive.",
-        "title": "Did Cursor really steal Kimi???",
-        "url": "https://www.youtube.com/watch?v=QGnKTRtEH50"
-      },
-      {
-        "date": "2026-03-20",
-        "duration_s": 1478.0,
-        "episode_id": "yt:QwShVo0zfuk",
-        "summary": "We need a bigger IDE; single-project editors obsolete for parallel agent work.",
-        "title": "Everything needs to change",
-        "url": "https://www.youtube.com/watch?v=QwShVo0zfuk"
-      },
-      {
-        "date": null,
-        "duration_s": 1871.0,
-        "episode_id": "yt:mVKxygo5Sdo",
-        "summary": "Cloudflare forked just-bash; Vercel angry; security, bad-faith assumptions, eventual apology.",
-        "title": "Vercel accuses Cloudflare of stealing",
-        "url": "https://www.youtube.com/watch?v=mVKxygo5Sdo"
-      },
-      {
-        "date": null,
-        "duration_s": 1805.0,
-        "episode_id": "yt:JKbVk6bIXvA",
-        "summary": "Vite Plus alpha hands-on: node pinning, fast lint, broken migration, npm scripts overridden.",
-        "title": "I did not expect this...",
-        "url": "https://www.youtube.com/watch?v=JKbVk6bIXvA"
-      },
-      {
-        "date": null,
-        "duration_s": 2015.0,
-        "episode_id": "yt:v0gyPfrlOc8",
-        "summary": "Don't become an engineering manager now; communication still matters; ICs have freedom.",
-        "title": "You don't want to be a manager.",
-        "url": "https://www.youtube.com/watch?v=v0gyPfrlOc8"
-      },
-      {
-        "date": "2026-03-12",
-        "duration_s": 1402.0,
-        "episode_id": "yt:EUE8N6mqtGg",
-        "summary": "Moved from Ghostty to cmux; project-organized panes beat tmux; want infinitely nestable workspace.",
-        "title": "So I stopped using Ghostty...",
-        "url": "https://www.youtube.com/watch?v=EUE8N6mqtGg"
-      },
-      {
-        "date": null,
-        "duration_s": 3916.0,
-        "episode_id": "yt:4wAXvZfCXTg",
-        "summary": "Apple crash out: buggy macOS 26, Photos regressions, App Store fees, hardware lock-in.",
-        "title": "I can't take it anymore.",
-        "url": "https://www.youtube.com/watch?v=4wAXvZfCXTg"
-      },
-      {
-        "date": null,
-        "duration_s": 2270.0,
-        "episode_id": "yt:dOEDZdqq5m8",
-        "summary": "Epic beat Google; Android opens stores and billing, but new fees remain strategic.",
-        "title": "Google got forced to open up Android",
-        "url": "https://www.youtube.com/watch?v=dOEDZdqq5m8"
-      },
-      {
-        "date": "2026-03-09",
-        "duration_s": 938.0,
-        "episode_id": "yt:1HeALnI-gVg",
-        "summary": "California and Colorado OS age-verification laws; open source projects may exclude residents.",
-        "title": "Are you f**king kidding?",
-        "url": "https://www.youtube.com/watch?v=1HeALnI-gVg"
-      },
-      {
-        "date": null,
-        "duration_s": 758.0,
-        "episode_id": "yt:hDn8-fK3XaU",
-        "summary": "T3 Code alpha launch: free open-source agentic IDE built on official lab harnesses",
-        "title": "It's finally here.",
-        "url": "https://www.youtube.com/watch?v=hDn8-fK3XaU"
-      },
-      {
-        "date": "2026-03-06",
-        "duration_s": 2421.0,
-        "episode_id": "yt:HD5TWE8xD7o",
-        "summary": "GPT-5.4 review: best model yet, pricier, great for work but still weak frontend",
-        "title": "gpt-5.4 is really, really good",
-        "url": "https://www.youtube.com/watch?v=HD5TWE8xD7o"
-      },
-      {
-        "date": null,
-        "duration_s": 2272.0,
-        "episode_id": "yt:K6CCw1DK1EQ",
-        "summary": "OpenAI's last-minute Department of War deal after Anthropic refused; Sam criticized",
-        "title": "The drama never ends...",
-        "url": "https://www.youtube.com/watch?v=K6CCw1DK1EQ"
-      },
-      {
-        "date": null,
-        "duration_s": 1135.0,
-        "episode_id": "yt:sFEDAkJy9Dc",
-        "summary": "OpenAI moves Responses API from SSE to WebSockets, cutting bandwidth, speeding agents",
-        "title": "I can't believe nobody's done this before...",
-        "url": "https://www.youtube.com/watch?v=sFEDAkJy9Dc"
-      },
-      {
-        "date": "2026-03-02",
-        "duration_s": 1109.0,
-        "episode_id": "yt:h6ukrWyqOm4",
-        "summary": "Defending Notion against constant 'just use Obsidian' comments; different tools, different jobs",
-        "title": "I'm so f***ing tired of Obsidian.",
-        "url": "https://www.youtube.com/watch?v=h6ukrWyqOm4"
-      },
-      {
-        "date": "2026-02-28",
-        "duration_s": 2418.0,
-        "episode_id": "yt:p2aea9dytpE",
-        "summary": "AI makes code nearly free; devs shift to review, QA, orchestration; teams shrink",
-        "title": "Software engineering is dead now",
-        "url": "https://www.youtube.com/watch?v=p2aea9dytpE"
-      },
-      {
-        "date": null,
-        "duration_s": 1336.0,
-        "episode_id": "yt:MWFyApldYDA",
-        "summary": "Pentagon threatens Anthropic over lawful-use demands; Theo defends a company's right to refuse",
-        "title": "Trump actually threatened Anthropic (this is bad…)",
-        "url": "https://www.youtube.com/watch?v=MWFyApldYDA"
-      },
-      {
-        "date": "2026-02-26",
-        "duration_s": 1731.0,
-        "episode_id": "yt:h8Pz51ZEW5U",
-        "summary": "Node pointer compression halves memory with slight latency cost; Chrome already uses it",
-        "title": "They cut Node.js Memory in half 👀",
-        "url": "https://www.youtube.com/watch?v=h8Pz51ZEW5U"
-      },
-      {
-        "date": "2026-02-23",
-        "duration_s": 1913.0,
-        "episode_id": "yt:_k22WAEAfpE",
-        "summary": "Anthropic's distillation-attack claims against Chinese labs look inflated and self-serving",
-        "title": "Anthropic is lying to us.",
-        "url": "https://www.youtube.com/watch?v=_k22WAEAfpE"
-      },
-      {
-        "date": "2026-02-23",
-        "duration_s": 1756.0,
-        "episode_id": "yt:GcNu6wrLTJc",
-        "summary": "Study shows agent MD files often hurt; keep them minimal, fix the codebase",
-        "title": "Delete your CLAUDE.md (and your AGENT.md too)",
-        "url": "https://www.youtube.com/watch?v=GcNu6wrLTJc"
-      },
-      {
-        "date": null,
-        "duration_s": 1486.0,
-        "episode_id": "yt:rncxz2XROUg",
-        "summary": "Gemini 3.1 Pro is the smartest benched model but frustrating, unreliable in practice",
-        "title": "Gemini 3.1 Pro is the smartest model ever made",
-        "url": "https://www.youtube.com/watch?v=rncxz2XROUg"
-      },
-      {
-        "date": null,
-        "duration_s": 1801.0,
-        "episode_id": "yt:wvt5JNUXXLM",
-        "summary": "TypeScript 6 beta cleanup and Go port roadmap for faster TypeScript 7",
-        "title": "The Future of TypeScript",
-        "url": "https://www.youtube.com/watch?v=wvt5JNUXXLM"
-      },
-      {
-        "date": "2026-02-19",
-        "duration_s": 2802.0,
-        "episode_id": "yt:M-pkXr-qqII",
-        "summary": "Anthropic's bans, lockouts, and closed behavior criticized as Sonnet 4.6 ships",
-        "title": "We need to talk about Sonnet 4.6",
-        "url": "https://www.youtube.com/watch?v=M-pkXr-qqII"
-      },
-      {
-        "date": null,
-        "duration_s": 1508.0,
-        "episode_id": "yt:nbB8sMmgYok",
-        "summary": "Peter Steinberger joins OpenAI; OpenClaw moves to foundation; Anthropic's lawyer-first approach contrasted",
-        "title": "The end of the Clawdbot saga",
-        "url": "https://www.youtube.com/watch?v=nbB8sMmgYok"
-      },
-      {
-        "date": null,
-        "duration_s": 2234.0,
-        "episode_id": "yt:yfxDdQo2cyI",
-        "summary": "Deployment platform comparison: Vercel, Railway, Render recommended; Hetzner, AWS criticized",
-        "title": "Where Should You Deploy In 2026?",
-        "url": "https://www.youtube.com/watch?v=yfxDdQo2cyI"
-      },
-      {
-        "date": "2026-02-13",
-        "duration_s": 1201.0,
-        "episode_id": "yt:DnTs_D_y1vA",
-        "summary": "Heroku enters maintenance mode; free-tier trust lessons and migration alternatives discussed",
-        "title": "Fumble of the decade",
-        "url": "https://www.youtube.com/watch?v=DnTs_D_y1vA"
-      },
-      {
-        "date": "2026-02-12",
-        "duration_s": 1583.0,
-        "episode_id": "yt:vtWMgVCMsx8",
-        "summary": "GLM-5 open-weight model near frontier coding quality at a fraction of cost",
-        "title": "GLM-5 is unbelievable (Opus for 20% the cost??)",
-        "url": "https://www.youtube.com/watch?v=vtWMgVCMsx8"
-      },
-      {
-        "date": null,
-        "duration_s": 1143.0,
-        "episode_id": "yt:YVq28OTPCKw",
-        "summary": "Agentic coding's real problem is UX: windows, ports, localhost collisions across parallel projects",
-        "title": "Agentic Coding Has A HUGE Problem",
-        "url": "https://www.youtube.com/watch?v=YVq28OTPCKw"
-      },
-      {
-        "date": "2026-02-09",
-        "duration_s": 1769.0,
-        "episode_id": "yt:gPcB2VdzeKo",
-        "summary": "Namecheap sued a founder over her domain; choose registrars not profiting from fees",
-        "title": "Namecheap is suing their customers",
-        "url": "https://www.youtube.com/watch?v=gPcB2VdzeKo"
-      },
-      {
-        "date": null,
-        "duration_s": 2613.0,
-        "episode_id": "yt:RYWrK2hsIB8",
-        "summary": "Codex 5.3 hands-on: much better harness UX and long-running autonomy, but no API",
-        "title": "Never mind (OpenAI won again)",
-        "url": "https://www.youtube.com/watch?v=RYWrK2hsIB8"
-      },
-      {
-        "date": "2026-02-06",
-        "duration_s": 1852.0,
-        "episode_id": "yt:YUznWuxA-jE",
-        "summary": "Opus 4.6: smarter, more thorough, but slower and less pleasant; best coding model yet",
-        "title": "Opus 4.6 Is The Best Coding Model Ever Made*",
-        "url": "https://www.youtube.com/watch?v=YUznWuxA-jE"
-      },
-      {
-        "date": null,
-        "duration_s": 1896.0,
-        "episode_id": "yt:f2FnYRP5kC4",
-        "summary": "Opus plus the frontend design skill makes the best designs; Gemini second",
-        "title": "The Best Model For Frontend Design Is...",
-        "url": "https://www.youtube.com/watch?v=f2FnYRP5kC4"
-      },
-      {
-        "date": "2026-02-03",
-        "duration_s": 1843.0,
-        "episode_id": "yt:El6ot9rE5BU",
-        "summary": "Sam Altman on models learning new tools; Theo's take on context versus capability",
-        "title": "I asked Sam Altman about the future of code",
-        "url": "https://www.youtube.com/watch?v=El6ot9rE5BU"
-      },
-      {
-        "date": null,
-        "duration_s": 1747.0,
-        "episode_id": "yt:cTJbjM0T_Fs",
-        "summary": "Moltbook, a Reddit for Clawdbot agents, yields eerie posts and real security concerns",
-        "title": "Clawdbot has gone rogue (I can't believe this is real)",
-        "url": "https://www.youtube.com/watch?v=cTJbjM0T_Fs"
-      },
-      {
-        "date": "2026-01-30",
-        "duration_s": 2433.0,
-        "episode_id": "yt:xrio-BsgkqU",
-        "summary": "Why Claude Code uses React/Ink in the terminal isn't as dumb as it looks",
-        "title": "Claude Code has a big problem",
-        "url": "https://www.youtube.com/watch?v=xrio-BsgkqU"
-      },
-      {
-        "date": null,
-        "duration_s": 2343.0,
-        "episode_id": "yt:s5USum9JiRA",
-        "summary": "Kimi K2.5: best open-weight model, multimodal, agent swarms, but still inconsistent",
-        "title": "Kimi K2.5 might be my new favorite model...",
-        "url": "https://www.youtube.com/watch?v=s5USum9JiRA"
-      },
-      {
-        "date": "2026-01-28",
-        "duration_s": 1949.0,
-        "episode_id": "yt:iV1EcfZSdCM",
-        "summary": "Which language is best for AI? Heavy Elixir praise via docs and ergonomics",
-        "title": "What’s the best programming language for AI?",
-        "url": "https://www.youtube.com/watch?v=iV1EcfZSdCM"
-      },
-      {
-        "date": null,
-        "duration_s": 2404.0,
-        "episode_id": "yt:CL0vkl8Sxvs",
-        "summary": "Revisiting hot takes: full-stack type safety stronger, server components weaker, testing changed",
-        "title": "I was wrong",
-        "url": "https://www.youtube.com/watch?v=CL0vkl8Sxvs"
-      },
-      {
-        "date": null,
-        "duration_s": 3417.0,
-        "episode_id": "yt:w7o355LsM9I",
-        "summary": "Hiring is broken; juniors should build, collaborate, be useful publicly instead of cold applying",
-        "title": "Are juniors screwed? (Getting a job in a post-AI world)",
-        "url": "https://www.youtube.com/watch?v=w7o355LsM9I"
-      },
-      {
-        "date": null,
-        "duration_s": 1924.0,
-        "episode_id": "yt:u9P3CKwtRnM",
-        "summary": "AI makes small libraries replaceable; prompts and specs become the new dependencies",
-        "title": "I don’t really use libraries anymore",
-        "url": "https://www.youtube.com/watch?v=u9P3CKwtRnM"
-      },
-      {
-        "date": "2026-01-22",
-        "duration_s": 4340.0,
-        "episode_id": "yt:ho4pQ6pI8Rg",
-        "summary": "Reading Claude's leaked constitution; asking models about identity, feelings, and death",
-        "title": "Peering into Claude's soul (I can't believe this is real...)",
-        "url": "https://www.youtube.com/watch?v=ho4pQ6pI8Rg"
-      },
-      {
-        "date": null,
-        "duration_s": 1105.0,
-        "episode_id": "yt:J8lxHyQmcaI",
-        "summary": "Nvidia's GPU dominance may end as inference shifts to ASICs like Groq, Cerebras",
-        "title": "The end of the GPU era",
-        "url": "https://www.youtube.com/watch?v=J8lxHyQmcaI"
-      },
-      {
-        "date": null,
-        "duration_s": 1239.0,
-        "episode_id": "yt:X1Gfv7P-XRw",
-        "summary": "Cloudflare acquires Astro; implications for Next.js competition and the open web",
-        "title": "Cloudflare takes on Next.js",
-        "url": "https://www.youtube.com/watch?v=X1Gfv7P-XRw"
-      },
-      {
-        "date": "2026-01-18",
-        "duration_s": 1649.0,
-        "episode_id": "yt:s3AWPNLeUlU",
-        "summary": "ChatGPT Go: $8 with ads; OpenAI losing share, trying to lock users in",
-        "title": "wtf is going on with ChatGPT?",
-        "url": "https://www.youtube.com/watch?v=s3AWPNLeUlU"
-      },
-      {
-        "date": "2026-01-17",
-        "duration_s": 1973.0,
-        "episode_id": "yt:IcQEaopx90g",
-        "summary": "Claude Cowork brings agentic computer use to non-devs, with rough edges",
-        "title": "Claude Cowork: a small taste of AGI",
-        "url": "https://www.youtube.com/watch?v=IcQEaopx90g"
-      },
-      {
-        "date": "2026-01-16",
-        "duration_s": 1443.0,
-        "episode_id": "yt:Yr9O6KFwbW4",
-        "summary": "What Ralph loops really are; context engineering lessons beyond the hype",
-        "title": "We need to talk about Ralph",
-        "url": "https://www.youtube.com/watch?v=Yr9O6KFwbW4"
-      },
-      {
-        "date": null,
-        "duration_s": 2950.0,
-        "episode_id": "yt:28z6OjsNsUk",
-        "summary": "Code is cheap now; software still expensive; disposable personal software era, distribution matters",
-        "title": "What happens now?",
-        "url": "https://www.youtube.com/watch?v=28z6OjsNsUk"
-      },
-      {
-        "date": null,
-        "duration_s": 1306.0,
-        "episode_id": "yt:5vp9ypOUgMw",
-        "summary": "Senior devs embrace AI coding; clarity, delegation, orchestration matter more than raw coding.",
-        "title": "Vibe Coding is For Senior Developers",
-        "url": "https://www.youtube.com/watch?v=5vp9ypOUgMw"
-      },
-      {
-        "date": null,
-        "duration_s": 2384.0,
-        "episode_id": "yt:B6C-MWCFfAg",
-        "summary": "Why Convex beats Supabase for agent-friendly TypeScript apps, pricing, and code-defined backends.",
-        "title": "It’s time to change your database",
-        "url": "https://www.youtube.com/watch?v=B6C-MWCFfAg"
-      },
-      {
-        "date": "2026-01-11",
-        "duration_s": 1965.0,
-        "episode_id": "yt:Z9UxjmNF7b0",
-        "summary": "How developers can catch up with AI: push limits, orchestrate agents, adopt workplace tooling.",
-        "title": "You're falling behind. It's time to catch up.",
-        "url": "https://www.youtube.com/watch?v=Z9UxjmNF7b0"
-      },
-      {
-        "date": null,
-        "duration_s": 1465.0,
-        "episode_id": "yt:gh6aFBnwQj4",
-        "summary": "Anthropic's ban on Claude Code subscriptions in other harnesses criticized as anticompetitive",
-        "title": "Anthropic just burned so much trust...",
-        "url": "https://www.youtube.com/watch?v=gh6aFBnwQj4"
-      },
-      {
-        "date": "2026-01-08",
-        "duration_s": 1022.0,
-        "episode_id": "yt:luhgjBrRulk",
-        "summary": "Tailwind laid off 75% of its team as AI crushed revenue; support open source",
-        "title": "The Tailwind drama",
-        "url": "https://www.youtube.com/watch?v=luhgjBrRulk"
-      },
-      {
-        "date": "2026-01-07",
-        "duration_s": 3149.0,
-        "episode_id": "yt:Sc5ca-VJdxY",
-        "summary": "T3 Chat migrated from Next.js to TanStack Start; trade-offs and Nitro hacks",
-        "title": "I moved off of Next.js",
-        "url": "https://www.youtube.com/watch?v=Sc5ca-VJdxY"
-      },
-      {
-        "date": null,
-        "duration_s": 1941.0,
-        "episode_id": "yt:-5LfRL82Jck",
-        "summary": "Two weeks of heavy Claude Code use produced a monorepo image app and mobile app",
-        "title": "I’m addicted to Claude Code (i get it now)",
-        "url": "https://www.youtube.com/watch?v=-5LfRL82Jck"
-      },
-      {
-        "date": null,
-        "duration_s": 1648.0,
-        "episode_id": "yt:xBM307YwVRw",
-        "summary": "Dario predicted AI writes 90% of code; Boris's experience and Jevons paradox",
-        "title": "I can't believe he was right.",
-        "url": "https://www.youtube.com/watch?v=xBM307YwVRw"
       },
       {
         "date": "2026-01-02",
         "duration_s": 2820.0,
         "episode_id": "yt:Ge8LoXfJJdA",
-        "summary": "2025 review: reasoning, agents, $200 subscriptions, Chinese open weights, vibe coding's evolution",
+        "key_points": [
+          "METR's task-length data shows models now complete 5-hour human tasks at 50%+ success, versus roughly half an hour in 2024, doubling about every 7 months; Opus broke the chart.",
+          "Average lines changed per PR rose 33% from March to November, lines of code per dev rose from 4,450 to 7,800 per month (+76%), and medium teams' output rose 89%.",
+          "SDK adoption shifted: OpenAI's Python SDK went from ~800K to 130M monthly installs, but Anthropic's grew 1,547x since April 2023 to 30-31M, shrinking the gap from 45x to 4.2x, and Vercel's npm-only AI SDK has half the Anthropic SDK's popularity.",
+          "MCP's explosive 2025 adoption looks to him like a one-year wonder, since bash and CLI tools (gh, Playwright library) plus Anthropic's own markdown-based Skills often work better, and he notes MCP was donated to the Linux Foundation's Agentic AI Foundation in December.",
+          "The $200/month subscription era is now standard (he's on five of them, ~$12,000/year), and these are partly subsidized by API customers like T3 Chat, which he finds a weird monopoly dynamic.",
+          "He normalizes 'YOLO mode' risk: repeated risky behavior without consequences breeds the normalization of deviance, the same dynamic behind Challenger."
+        ],
+        "summary": "Theo's year-in-review of 2025 AI coding, built around Simon Willison's write-up, the state of AI survey, Graphtile's coding data, and his own experience. The throughline: reasoning models (kicked off by OpenAI's o1 and then blown open by DeepSeek R1, which actually showed its reasoning traces) turned out to matter mostly because they drive tool use well, and that gave us the year of agents, defined as an LLM running tools in a loop toward a goal. He highlights Claude Code's quiet February release as the most impactful event, quoting Boris on building for the model six months out rather than today's model, and maps that to Sam Altman's advice that you should build something where better models make your product better. The section on long tasks is the centerpiece: the length of tasks a model can reliably do has grown from ~30 minutes in 2024 to 5+ hours now, doubling roughly every 7 months per METR, which shows up in real data like PRs up 33% in size and lines of code per dev up 76%.",
+        "takeaway": "2025 was the year reasoning models made agents real, task horizons grew from minutes to hours, and the way we write code changed permanently, with vibe coding evolving from 'don't read the code' into an intuition-driven practice.",
         "title": "2025: The year I stopped writing code",
         "url": "https://www.youtube.com/watch?v=Ge8LoXfJJdA"
-      },
-      {
-        "date": "2025-12-29",
-        "duration_s": 2035.0,
-        "episode_id": "yt:_nxbZgZysT4",
-        "summary": "OpenAI second place everywhere but ChatGPT's chat experience, which is what matters",
-        "title": "OpenAI: Trapped in 2nd place",
-        "url": "https://www.youtube.com/watch?v=_nxbZgZysT4"
-      },
-      {
-        "date": null,
-        "duration_s": 2366.0,
-        "episode_id": "yt:iG4AGQqbA6I",
-        "summary": "Chrome's 2025 CSS features: customizable select, anchor positioning, dialogs, view transitions",
-        "title": "It was a wild year for CSS",
-        "url": "https://www.youtube.com/watch?v=iG4AGQqbA6I"
-      },
-      {
-        "date": "2025-12-26",
-        "duration_s": 1881.0,
-        "episode_id": "yt:4AyM_3SK31w",
-        "summary": "Opus 4.5 as coding workhorse: shipped many real T3 Chat features via plans",
-        "title": "I think I'm addicted to Opus 4.5...",
-        "url": "https://www.youtube.com/watch?v=4AyM_3SK31w"
-      },
-      {
-        "date": null,
-        "duration_s": 2740.0,
-        "episode_id": "yt:3_71Nog8JZw",
-        "summary": "OpenRouter 2025 data: roleplay dominates open models; reasoning and agentic tokens grow",
-        "title": "Reflecting on AI in 2025",
-        "url": "https://www.youtube.com/watch?v=3_71Nog8JZw"
-      },
-      {
-        "date": "2025-12-19",
-        "duration_s": 1696.0,
-        "episode_id": "yt:1_P1K9i1Oq0",
-        "summary": "Cursor acquires Graphite; GitHub's stagnation and what integrated review could become",
-        "title": "Cursor just started their war on GitHub",
-        "url": "https://www.youtube.com/watch?v=1_P1K9i1Oq0"
-      },
-      {
-        "date": "2025-12-18",
-        "duration_s": 1633.0,
-        "episode_id": "yt:0kCn2f6ngAs",
-        "summary": "Mozilla's AI browser pivot criticized amid layoffs, spending, and Google search dependence",
-        "title": "I think Firefox hates their users",
-        "url": "https://www.youtube.com/watch?v=0kCn2f6ngAs"
-      },
-      {
-        "date": "2025-12-18",
-        "duration_s": 2263.0,
-        "episode_id": "yt:rddX4GEeyvE",
-        "summary": "Gemini 3 Flash: smart, cheap, multimodal, but overconfident and hallucination-prone",
-        "title": "Gemini Flash 3 is my new favorite model (yes really)",
-        "url": "https://www.youtube.com/watch?v=rddX4GEeyvE"
       }
     ],
-    "overview": "This archive documents over a year of rapid evolution in AI-assisted software development, as tracked by one developer who both builds products with these tools and critiques the companies making them. The recurring themes are the rise of agentic coding workflows (harnesses, CLIs, orchestration, token efficiency), the intense competition between OpenAI, Anthropic, Google, Meta, and Chinese open-weight labs, and the cascading consequences for the broader software ecosystem - from GitHub's reliability crisis and open-source sustainability to AI-driven security vulnerabilities and the shifting economics of subsidized inference. Woven through all of it is T3 Code, an open-source agentic development environment the speaker builds with his team, which serves as both a product and a lens for testing every claim about how we should build software. The speaker's thinking evolves dramatically across the date range: he moves from terminal-first purist to declaring terminals the wrong place for agentic work; from Gemini-skeptic to enthusiastic Neon adopter; from defending Anthropic's developer tools to publicly questioning their policies while still relying on their models; from championing Next.js to migrating his own product off it; and from dismissing local models to reluctantly acknowledging their niche value. Throughout, he returns to a consistent thesis: the craft of engineering is shifting from writing code toward orchestrating agents, maintaining environments that let code grow safely, and keeping human judgment in the loop - and he is skeptical of anyone claiming the transition is simpler than it is."
+    "run": {
+      "bundle_tokens": 124641,
+      "completion_tokens": 6203,
+      "elapsed_ms": 203900,
+      "episodes": 12,
+      "model": "subq-savant-1.4",
+      "prompt_tokens": 124402,
+      "provider": "subq",
+      "requests": 1
+    }
   },
   "verification": {
     "rejected": 0,

@@ -289,6 +289,16 @@ html.is-scrolling .orb { animation-play-state: paused; }
   backdrop-filter: var(--blur);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s, color 0.25s, box-shadow 0.25s;
 }
+@media (min-width: 680px) {
+  .tabs {
+    margin: 16px 0 14px;
+    padding: 4px 0 6px;
+    gap: 6px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tab { padding: 8px 11px; font-size: 12px; }
+}
 .tab:active { transform: scale(0.96); }
 .tab:hover { color: var(--ink); background: var(--glass-strong); }
 .tab.active {
@@ -451,7 +461,16 @@ a.tsbtn:hover { text-decoration: none; background: var(--glass-strong); transfor
 details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 700; margin-top: 8px; }
 
 /* ---------- summary tab ---------- */
-.eplabel { margin: 18px 2px 10px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.01em; }
+.sum-note {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 2px 2px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sum-note b { color: var(--ink); font-weight: 800; }
+.sum-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .filter { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .search { position: relative; flex: 1; min-width: 0; }
 .search > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted-2); opacity: 0.85; pointer-events: none; }
@@ -471,12 +490,56 @@ details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-
 .filter input:focus { border-color: var(--accent); background: var(--glass-strong); box-shadow: 0 0 0 4px rgba(207, 75, 46, 0.14), var(--inset-hi); }
 .filter .cnt { font-size: 11.5px; font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--glass-strong); border: 1px solid var(--glass-border-soft); border-radius: 999px; padding: 7px 11px; box-shadow: var(--inset-hi); }
 
-.card.ep { padding: 14px 15px; border-radius: 20px; }
-.card.ep .ephead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
-.ephead a, .ephead > span:first-child { font-weight: 800; font-size: 13.5px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; line-height: 1.35; }
-.ephead a:hover { color: var(--accent); }
-.epmeta { font-size: 10.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 2px; }
-.card.ep .summary { margin-top: 5px; font-size: 13px; }
+.card.ep { padding: 17px 18px; border-radius: var(--radius-lg); }
+.card.ep .ephead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.eptitle { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.eptitle a, .eptitle > span:first-child { font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; line-height: 1.3; }
+.eptitle a:hover { color: var(--accent); }
+.eptags { display: flex; flex-wrap: wrap; gap: 5px; }
+.eptag {
+  display: inline-flex; align-items: center;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px;
+  background: rgba(192, 66, 37, 0.1);
+  border: 1px solid rgba(192, 66, 37, 0.22);
+  color: var(--accent);
+}
+@media (prefers-color-scheme: dark) {
+  .eptag { background: rgba(255, 130, 99, 0.12); border-color: rgba(255, 130, 99, 0.28); }
+}
+.epmeta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.epbody { margin: 11px 0 0; font-size: 13.5px; line-height: 1.58; color: var(--ink); }
+.eppoints {
+  margin: 10px 0 0;
+  padding: 0 0 0 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+.eppoints li::marker { color: var(--accent); }
+.eptakeaway {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: var(--glass-soft);
+  border: 1px solid var(--glass-border-soft);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.eptakeaway .k {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
 
 /* ---------- misc ---------- */
 .empty { text-align: center; color: var(--muted); padding: 42px 16px; font-size: 13.5px; }

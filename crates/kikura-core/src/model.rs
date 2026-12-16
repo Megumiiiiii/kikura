@@ -121,13 +121,17 @@ pub struct AbandonedPrediction {
     pub summary: String,
 }
 
-/// One short per-episode gist in the archive summary section.
-/// Deserializes from either `["yt:id", "gist"]` (compact model output) or
-/// `{"episode_id": "...", "summary": "..."}`.
+/// A substantive per-episode summary (overview, concrete key points, takeaway).
+/// Deserializes from `{episode_id, summary, key_points?, takeaway?}` or legacy
+/// `["yt:id", "summary"]` tuples.
 #[derive(Serialize, Clone, Debug)]
 pub struct EpisodeSummary {
     pub episode_id: String,
     pub summary: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub key_points: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub takeaway: String,
 }
 
 impl<'de> Deserialize<'de> for EpisodeSummary {
@@ -138,16 +142,47 @@ impl<'de> Deserialize<'de> for EpisodeSummary {
             if arr.len() >= 2 {
                 let id = arr[0].as_str().ok_or_else(|| D::Error::custom("episode id must be a string"))?;
                 let sum = arr[1].as_str().ok_or_else(|| D::Error::custom("summary must be a string"))?;
-                return Ok(EpisodeSummary { episode_id: id.to_string(), summary: sum.to_string() });
+                return Ok(EpisodeSummary {
+                    episode_id: id.to_string(),
+                    summary: sum.to_string(),
+                    key_points: Vec::new(),
+                    takeaway: String::new(),
+                });
             }
             return Err(D::Error::custom("episode summary array needs 2 items"));
         }
         if let Some(obj) = v.as_object() {
-            let id = obj.get("episode_id").and_then(|x| x.as_str()).ok_or_else(|| D::Error::custom("missing episode_id"))?;
-            let sum = obj.get("summary").and_then(|x| x.as_str()).ok_or_else(|| D::Error::custom("missing summary"))?;
-            return Ok(EpisodeSummary { episode_id: id.to_string(), summary: sum.to_string() });
+            let id = obj
+                .get("episode_id")
+                .and_then(|x| x.as_str())
+                .ok_or_else(|| D::Error::custom("missing episode_id"))?;
+            let sum = obj
+                .get("summary")
+                .and_then(|x| x.as_str())
+                .ok_or_else(|| D::Error::custom("missing summary"))?;
+            let key_points = obj
+                .get("key_points")
+                .and_then(|x| x.as_array())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|x| x.as_str().map(|s| s.trim().to_string()))
+                        .filter(|s| !s.is_empty())
+                        .collect()
+                })
+                .unwrap_or_default();
+            let takeaway = obj
+                .get("takeaway")
+                .and_then(|x| x.as_str())
+                .map(|s| s.trim().to_string())
+                .unwrap_or_default();
+            return Ok(EpisodeSummary {
+                episode_id: id.to_string(),
+                summary: sum.trim().to_string(),
+                key_points,
+                takeaway,
+            });
         }
-        Err(D::Error::custom("episode summary must be [id, gist] or {episode_id, summary}"))
+        Err(D::Error::custom("episode summary must be {episode_id, summary, ...} or [id, summary]"))
     }
 }
 
