@@ -74,13 +74,14 @@ jobs:
       - name: Install web UI dependencies
         run: pnpm --dir app install --frozen-lockfile
 
+      - name: Install desktop CLI dependencies
+        run: npm --prefix desktop ci --no-audit --no-fund
+
       - name: Initialize Tauri Android project
-        working-directory: desktop/src-tauri
-        run: npx --yes @tauri-apps/cli@^2 android init --ci
+        run: npm --prefix desktop run tauri -- android init --ci
 
       - name: Build the APK
-        working-directory: desktop/src-tauri
-        run: npx --yes @tauri-apps/cli@^2 android build --apk --target aarch64 --ci
+        run: npm --prefix desktop run tauri -- android build --apk --target aarch64 --ci
 
       - name: Collect APK
         run: |

@@ -46,9 +46,11 @@ jobs:
       - name: Install web UI dependencies
         run: pnpm --dir app install --frozen-lockfile
 
+      - name: Install desktop CLI dependencies
+        run: npm --prefix desktop ci --no-audit --no-fund
+
       - name: Build the Tauri bundle
-        working-directory: desktop/src-tauri
-        run: npx --yes @tauri-apps/cli@^2 build --bundles nsis
+        run: npm --prefix desktop run tauri -- build --bundles nsis
 
       - name: Collect installer
         run: |
