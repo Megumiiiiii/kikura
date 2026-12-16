@@ -1,5 +1,6 @@
 [workspace]
 members = ["crates/kikura-core", "crates/kikura-cli"]
+exclude = ["desktop/src-tauri"]
 resolver = "2"
 
 [workspace.package]

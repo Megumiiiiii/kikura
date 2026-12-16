@@ -1,0 +1,85 @@
+name: Android preview build
+
+# Beta build lane: every push to beta produces a downloadable Android APK.
+# Releases (with desktop installers) live in release.yml on main/tags.
+on:
+  workflow_dispatch:
+  push:
+    branches: [beta]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-preview
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android preview APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK + NDK
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "platforms;android-36" \
+            "build-tools;35.0.0" "build-tools;36.0.0" "ndk;27.0.11902837"
+
+      - name: Point Tauri at the NDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$SDK/ndk/27.0.11902837" >> "$GITHUB_ENV"
+
+      - name: Check version consistency
+        run: node tools/check-version.mjs
+
+      - name: Install web UI dependencies
+        run: pnpm --dir app install --frozen-lockfile
+
+      - name: Initialize Tauri Android project
+        working-directory: desktop/src-tauri
+        run: npx --yes @tauri-apps/cli@^2 android init --ci
+
+      - name: Build the APK
+        working-directory: desktop/src-tauri
+        run: npx --yes @tauri-apps/cli@^2 android build --apk --target aarch64 --ci
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          find desktop/src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec cp {} out/ \;
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kikura-android-preview-${{ github.run_number }}
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 3

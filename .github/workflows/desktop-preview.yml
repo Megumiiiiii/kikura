@@ -1,0 +1,64 @@
+name: Desktop preview build
+
+# Beta build lane: every push to beta produces a downloadable Windows installer
+# artifact. Releases (all OSes + Android) live in release.yml on main/tags.
+on:
+  workflow_dispatch:
+  push:
+    branches: [beta]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-preview
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  desktop:
+    name: Desktop preview (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Check version consistency
+        run: node tools/check-version.mjs
+
+      - name: Install web UI dependencies
+        run: pnpm --dir app install --frozen-lockfile
+
+      - name: Build the Tauri bundle
+        working-directory: desktop/src-tauri
+        run: npx --yes @tauri-apps/cli@^2 build --bundles nsis
+
+      - name: Collect installer
+        run: |
+          mkdir -p out
+          cp desktop/src-tauri/target/release/bundle/nsis/*.exe out/
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kikura-desktop-windows-${{ github.run_number }}
+          path: out/*.exe
+          if-no-files-found: error
+          retention-days: 3

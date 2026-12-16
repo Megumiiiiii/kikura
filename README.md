@@ -206,6 +206,20 @@ For anything serious, pass your own `--proxy` or run on a residential machine.
 
 ---
 
+## Builds & releases (GitHub Actions)
+
+- **`beta` branch** — push triggers two preview workflows and uploads short-lived artifacts:
+  - `desktop-preview.yml` → Windows NSIS installer artifact
+  - `android-preview.yml` → Android APK artifact (aarch64)
+- **`main` branch** — the release lane: push a `vX.Y.Z` tag from `main` (or run
+  `release.yml` manually with an existing tag) to build Windows/macOS/Linux desktop
+  bundles + Android APK and publish a GitHub Release. `tools/check-version.mjs`
+  requires `app/package.json`, `desktop/src-tauri/tauri.conf.json` and
+  `desktop/src-tauri/Cargo.toml` to share the tag's version.
+- The web showcase keeps deploying to Vercel from `main`.
+
+---
+
 ## License
 
 AGPL-3.0-or-later. See [LICENSE](./LICENSE).
