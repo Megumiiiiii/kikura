@@ -17,7 +17,8 @@ function pct(x) {
 
 function fmtWall(ms) {
   const s = (ms || 0) / 1000;
-  if (s >= 120) return `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
+  const total = Math.round(s);
+  if (total >= 120) return `${Math.floor(total / 60)}m ${total % 60}s`;
   return `${s.toFixed(1)}s`;
 }
 
