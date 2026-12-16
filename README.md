@@ -206,10 +206,20 @@ For anything serious, pass your own `--proxy` or run on a residential machine.
 
 ---
 
+## Desktop & Android app (Tauri workspace)
+
+`desktop/` is a **real local workspace app** — separate from the web showcase:
+ingest local transcript folders / RSS / Apple Podcasts / YouTube, pick any
+OpenAI-compatible provider (OpenCode Go, SubQ Savant, OpenRouter, custom…),
+run the whole-archive forensic pass + verification locally, generate
+substantive summaries for cited episodes, and run the RAG ablation. API keys
+stay in memory; archives/reports are saved under the app data directory. See
+[`desktop/README.md`](desktop/README.md).
+
 ## Builds & releases (GitHub Actions)
 
 - **`beta` branch** — push triggers two preview workflows and uploads short-lived artifacts:
-  - `desktop-preview.yml` → Windows NSIS installer artifact
+  - `desktop-preview.yml` → Windows NSIS installer artifact (real workspace app)
   - `android-preview.yml` → Android APK artifact (aarch64)
 - **`main` branch** — the release lane: push a `vX.Y.Z` tag from `main` (or run
   `release.yml` manually with an existing tag) to build Windows/macOS/Linux desktop

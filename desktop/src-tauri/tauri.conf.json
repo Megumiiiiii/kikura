@@ -4,16 +4,16 @@
   "version": "0.1.0",
   "identifier": "ai.kikura.app",
   "build": {
-    "frontendDist": "../../app/dist",
-    "beforeBuildCommand": "pnpm --dir ../app build"
+    "frontendDist": "../ui/dist",
+    "beforeBuildCommand": "npm --prefix ui ci --no-audit --no-fund && npm --prefix ui run build"
   },
   "app": {
     "windows": [
       {
         "title": "Kikura",
-        "width": 460,
-        "height": 880,
-        "minWidth": 360,
+        "width": 1060,
+        "height": 840,
+        "minWidth": 720,
         "minHeight": 560,
         "resizable": true
       }
