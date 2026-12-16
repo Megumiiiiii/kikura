@@ -2,6 +2,33 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 
+const svgProps = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": "true",
+};
+const IconCheck = ({ size = 12 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} {...svgProps}><path d="M5 12.6l4.2 4.2L19 7.2" /></svg>
+);
+const IconCross = ({ size = 12 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} {...svgProps}><path d="M6 6l12 12M18 6L6 18" /></svg>
+);
+const IconPlay = ({ size = 10 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true"><path d="M7.5 5.2v13.6L19.4 12z" /></svg>
+);
+const IconDown = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" {...svgProps}><path d="M12 5v14M6 13.5l6 6 6-6" /></svg>
+);
+const IconSearch = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" {...svgProps}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+);
+const IconChevron = () => (
+  <svg viewBox="0 0 24 24" width="13" height="13" {...svgProps}><path d="M6 9.5l6 6 6-6" /></svg>
+);
+
 function fmtTime(t) {
   if (t == null || isNaN(t)) return "";
   const s = Math.round(t);
@@ -28,7 +55,8 @@ function Verdict({ c }) {
   const ratio = c.match_ratio != null ? ` ${Math.round(c.match_ratio * 100)}%` : "";
   return (
     <span className={`badge${ok ? "" : " bad"}`} title={ok ? "Quote matched verbatim against the raw transcript" : "Quote did not match the transcript"}>
-      {ok ? `✓ verbatim${ratio}` : "✗ unverified"}
+      {ok ? <IconCheck /> : <IconCross />}
+      {ok ? `verbatim${ratio}` : "unverified"}
     </span>
   );
 }
@@ -43,7 +71,8 @@ function Cite({ label, c, tone }) {
         <Verdict c={c} />
         {c.t != null && c.time_url ? (
           <a className="tsbtn" href={c.time_url} target="_blank" rel="noreferrer">
-            ▶ {fmtTime(c.t)}
+            <IconPlay />
+            {fmtTime(c.t)}
           </a>
         ) : c.t != null ? (
           <span className="tsbtn">{fmtTime(c.t)}</span>
@@ -51,7 +80,7 @@ function Cite({ label, c, tone }) {
         <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "36ch" }}>
           {c.episode_title || c.episode_id}
         </span>
-        {c.episode_date ? <span>· {c.episode_date}</span> : null}
+        {c.episode_date ? <span>{c.episode_date}</span> : null}
       </div>
     </div>
   );
@@ -63,7 +92,7 @@ function MindCard({ m }) {
       <h3>{m.topic}</h3>
       <div className="who">{m.person}</div>
       <Cite label="Before" c={m.before} tone="before" />
-      <div className="arrow">↓</div>
+      <div className="arrow"><IconDown /></div>
       <Cite label="After" c={m.after} tone="after" />
       {m.summary && <p className="summary">{m.summary}</p>}
     </div>
@@ -190,21 +219,25 @@ function SummaryPanel({ data }) {
       {sum.overview && (
         <div className="card">
           <h3>Archive summary</h3>
-          <div className="who">{eps.length} episodes · {data.archive.date_from} → {data.archive.date_to}</div>
+          <div className="who">One gist per episode · newest first</div>
           <p className={`summary summarytext${open ? "" : " clamp"}`}>{sum.overview}</p>
-          <button className="morebtn" onClick={() => setOpen((v) => !v)}>
-            {open ? "Show less ↑" : "Show more ↓"}
+          <button className={`morebtn${open ? " open" : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+            {open ? "Show less" : "Show more"}
+            <IconChevron />
           </button>
         </div>
       )}
       <div className="filter">
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={`Search ${eps.length} episode summaries…`}
-          aria-label="Search episode summaries"
-        />
+        <div className="search">
+          <IconSearch />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={`Search ${eps.length} episode summaries…`}
+            aria-label="Search episode summaries"
+          />
+        </div>
         <span className="cnt">{filtered.length}/{eps.length}</span>
       </div>
       {filtered.length ? (
@@ -282,7 +315,16 @@ function App() {
   };
   const v = data.verification || {};
   return (
-    <div className="wrap">
+    <>
+      <div className="lq-bg" aria-hidden="true">
+        <i className="orb o1" />
+        <i className="orb o2" />
+        <i className="orb o3" />
+        <i className="orb o4" />
+        <i className="orb o5" />
+      </div>
+      <div className="wrap">
+      <div className="top-scrim" aria-hidden="true" />
       <div className="topbar">
         <div className="wordmark">
           kikura<span>.</span>
@@ -319,22 +361,27 @@ function App() {
         </div>
       </div>
 
-      <div className="tabs">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            className={`tab${tab === t ? " active" : ""}`}
-            onClick={(e) => {
-              setTab(t);
-              e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
-            }}
-          >
-            {labels[t]}
-            <span className="n">{counts[t]}</span>
-          </button>
-        ))}
+      <div className="tabs-wrap">
+        <div className="tabs" role="tablist" aria-label="Showcase sections">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              className={`tab${tab === t ? " active" : ""}`}
+              onClick={(e) => {
+                setTab(t);
+                e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+              }}
+            >
+              {labels[t]}
+              <span className="n">{counts[t]}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
+      <div className="panel" key={tab} role="tabpanel">
       {tab === "summary" && <SummaryPanel data={data} />}
 
       {tab === "mind_changes" &&
@@ -359,12 +406,14 @@ function App() {
         ))}
 
       {tab === "rag" && <RagPanel data={data} />}
+      </div>
 
       <div className="footer">
         <img className="mark" src="./kikura-icon-64.png" alt="" width="16" height="16" />
         <span>© 2026 Kikura · AGPL-3.0 licensed</span>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
