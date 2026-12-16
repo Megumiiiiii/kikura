@@ -1,5 +1,8 @@
 # Kikura
 
+**Live demo:** **https://kikura.megumii.xyz** · alias https://kikura.vercel.app
+(static showcase, no API key needed — click any `▶ timestamp` to jump to the second in the original video)
+
 **Whole-archive mind-change explorer for podcasts and video.** Drop in an entire
 show — every episode, hours of transcript, millions of tokens — and get back the
 things nobody can see episode-by-episode: opinions that quietly flipped,
