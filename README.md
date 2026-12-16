@@ -162,6 +162,31 @@ your own machine (CLI, desktop app, Android app) and keeps the hosted demo
 static: the showcase you click through is a real SubQ Savant run baked to JSON.
 For your own archive, run the CLI locally with your own API key.
 
+### Running on a VPS / datacenter IP (YouTube bot wall)
+
+YouTube bot-blocks datacenter IPs (`Sign in to confirm you're not a bot`).
+**Kikura handles this automatically**: if the direct yt-dlp attempt is
+bot-blocked, `ingest-youtube` pulls a public HTTP proxy list, probes it
+(CONNECT :443 timed), downloads the subtitles through rotating proxies in
+parallel and drops any proxy that gets blocked — the same path that produced
+the Theo Archive from a datacenter VPS. On a residential IP the direct path is
+used and nothing changes.
+
+```bash
+# default: tries direct, falls back to the public proxy pool automatically
+kikura ingest-youtube --channel https://www.youtube.com/@theo/videos \
+  --dir data/theo/vtt --show "Theo - t3.gg" --limit 240 --archive data/theo/archive.json
+
+# bring your own proxy, or disable the fallback
+kikura ingest-youtube ... --proxy http://host:port
+kikura ingest-youtube ... --no-auto-proxy
+```
+
+Notes: public proxies are best-effort (they expire and get rate-limited), so
+for a full channel expect the fallback to take a few minutes and occasionally
+need a second run to top up missed videos (cached transcripts are skipped).
+For anything serious, pass your own `--proxy` or run on a residential machine.
+
 ---
 
 ## License

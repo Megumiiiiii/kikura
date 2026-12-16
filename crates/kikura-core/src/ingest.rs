@@ -262,23 +262,59 @@ pub fn save_archive(a: &Archive, path: &Path) -> Result<()> {
 // YouTube via yt-dlp
 // ---------------------------------------------------------------------------
 
+#[derive(Clone, Debug)]
 pub struct YoutubeOpts {
+    /// Explicit proxy for yt-dlp (e.g. `http://host:port`).
     pub proxy: Option<String>,
+    /// When the machine's IP is bot-blocked (datacenter / VPS), build a public
+    /// HTTP proxy pool, probe it, download through it and rotate on failure.
+    pub auto_proxy: bool,
     pub limit: usize,
     pub lang: String,
     pub yt_dlp: String,
+    pub workers: usize,
+    pub verbose: bool,
 }
 
 impl Default for YoutubeOpts {
     fn default() -> Self {
-        Self { proxy: None, limit: 500, lang: "en.*".into(), yt_dlp: "yt-dlp".into() }
+        Self {
+            proxy: None,
+            auto_proxy: true,
+            limit: 500,
+            lang: "en.*".into(),
+            yt_dlp: "yt-dlp".into(),
+            workers: 8,
+            verbose: true,
+        }
     }
 }
 
-/// Download auto-captions (VTT) for a channel/playlist URL into `out_dir`
-/// and write `videos.jsonl` metadata. Works on residential IPs (normal users).
-pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> Result<usize> {
-    std::fs::create_dir_all(out_dir)?;
+#[derive(Clone, Debug)]
+struct YtMeta {
+    id: String,
+    title: String,
+    duration: Option<f64>,
+    views: Option<u64>,
+    url: String,
+}
+
+const PROXY_SOURCES: [&str; 3] = [
+    "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&protocol=http&proxy_format=protocolipport&format=text&anonymity=elite",
+    "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt",
+    "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/http.txt",
+];
+
+fn first_line(s: &str) -> String {
+    let line = s
+        .lines()
+        .find(|l| l.contains("ERROR"))
+        .or_else(|| s.lines().find(|l| !l.trim().is_empty()))
+        .unwrap_or("");
+    line.chars().take(220).collect()
+}
+
+fn yt_list(channel_url: &str, opts: &YoutubeOpts) -> Result<Vec<YtMeta>> {
     let mut list_cmd = Command::new(&opts.yt_dlp);
     list_cmd.args([
         "--flat-playlist",
@@ -289,7 +325,9 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
         list_cmd.args(["--proxy", p]);
     }
     list_cmd.arg(channel_url);
-    let out = list_cmd.output().context("spawn yt-dlp (install yt-dlp first)")?;
+    let out = list_cmd
+        .output()
+        .context("spawn yt-dlp (install it first: pip install yt-dlp / brew install yt-dlp)")?;
     if !out.status.success() {
         return Err(anyhow!("yt-dlp list failed: {}", String::from_utf8_lossy(&out.stderr)));
     }
@@ -299,57 +337,340 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
         if parts.len() < 3 || parts[0].is_empty() {
             continue;
         }
-        metas.push(serde_json::json!({
-            "id": parts[0],
-            "title": parts.get(1).unwrap_or(&""),
-            "duration": parts.get(2).and_then(|x| x.parse::<f64>().ok()),
-            "views": parts.get(3).and_then(|x| x.parse::<u64>().ok()),
-            "url": format!("https://www.youtube.com/watch?v={}", parts[0]),
-        }));
+        metas.push(YtMeta {
+            id: parts[0].to_string(),
+            title: parts.get(1).unwrap_or(&"").to_string(),
+            duration: parts.get(2).and_then(|x| x.parse::<f64>().ok()),
+            views: parts.get(3).and_then(|x| x.parse::<u64>().ok()),
+            url: format!("https://www.youtube.com/watch?v={}", parts[0]),
+        });
         if metas.len() >= opts.limit {
             break;
         }
     }
-    let meta_path = out_dir.join("videos.jsonl");
-    let mut meta_file = String::new();
-    for m in &metas {
-        meta_file.push_str(&m.to_string());
-        meta_file.push('\n');
-    }
-    std::fs::write(&meta_path, meta_file)?;
+    Ok(metas)
+}
 
-    let mut fetched = 0usize;
-    for m in &metas {
-        let id = m["id"].as_str().unwrap_or("");
-        let target = out_dir.join(format!("{id}.en.vtt"));
-        if target.exists() && std::fs::metadata(&target).map(|x| x.len()).unwrap_or(0) > 500 {
-            fetched += 1;
-            continue;
-        }
-        let url = m["url"].as_str().unwrap_or("");
-        let mut cmd = Command::new(&opts.yt_dlp);
-        cmd.args([
-            "--skip-download",
-            "--write-auto-subs",
-            "--write-subs",
-            "--sub-langs",
-            &opts.lang,
-            "--sub-format",
-            "vtt",
-            "--no-playlist",
-            "-o",
-        ])
-        .arg(out_dir.join("%(id)s.%(ext)s").to_string_lossy().as_ref())
-        .arg(url);
-        if let Some(p) = &opts.proxy {
-            cmd.args(["--proxy", p]);
-        }
-        let _ = cmd.output();
-        if target.exists() {
-            fetched += 1;
+fn write_videos_jsonl(out_dir: &Path, metas: &[YtMeta]) -> Result<()> {
+    let mut s = String::new();
+    for m in metas {
+        s.push_str(
+            &serde_json::json!({
+                "id": m.id, "title": m.title, "duration": m.duration,
+                "views": m.views, "url": m.url
+            })
+            .to_string(),
+        );
+        s.push('\n');
+    }
+    std::fs::write(out_dir.join("videos.jsonl"), s)?;
+    Ok(())
+}
+
+fn target_path(out_dir: &Path, id: &str) -> std::path::PathBuf {
+    out_dir.join(format!("{id}.en.vtt"))
+}
+
+fn cached(out_dir: &Path, id: &str) -> bool {
+    let p = target_path(out_dir, id);
+    p.exists() && std::fs::metadata(&p).map(|m| m.len()).unwrap_or(0) > 500
+}
+
+fn yt_fetch_one(m: &YtMeta, out_dir: &Path, opts: &YoutubeOpts, proxy: Option<&str>) -> Result<bool, String> {
+    let mut cmd = Command::new(&opts.yt_dlp);
+    cmd.args([
+        "--skip-download",
+        "--write-auto-subs",
+        "--write-subs",
+        "--sub-langs",
+        &opts.lang,
+        "--sub-format",
+        "vtt",
+        "--no-playlist",
+        "--socket-timeout",
+        "10",
+        "--retries",
+        "0",
+        "--extractor-retries",
+        "0",
+        "-o",
+    ])
+    .arg(out_dir.join("%(id)s.%(ext)s").to_string_lossy().as_ref())
+    .arg(&m.url);
+    if let Some(p) = proxy {
+        cmd.args(["--proxy", p]);
+    }
+    let out = cmd.output().map_err(|e| e.to_string())?;
+    if cached(out_dir, &m.id) {
+        return Ok(true);
+    }
+    Err(String::from_utf8_lossy(&out.stderr).to_string())
+}
+
+fn is_bot_block(stderr: &str) -> bool {
+    let s = stderr.to_lowercase();
+    s.contains("not a bot")
+        || s.contains("sign in to confirm")
+        || s.contains("confirm you")
+        || s.contains("cookies-from-browser")
+}
+
+fn is_ipv4_port(s: &str) -> bool {
+    let mut it = s.splitn(2, ':');
+    let (Some(ip), Some(port)) = (it.next(), it.next()) else { return false };
+    if port.is_empty() || !port.chars().all(|c| c.is_ascii_digit()) {
+        return false;
+    }
+    let segs: Vec<&str> = ip.split('.').collect();
+    segs.len() == 4
+        && segs
+            .iter()
+            .all(|x| !x.is_empty() && x.len() <= 3 && x.chars().all(|c| c.is_ascii_digit()))
+}
+
+fn fetch_proxy_candidates() -> Vec<String> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for url in PROXY_SOURCES {
+        let Ok(txt) = http_get(url) else { continue };
+        for line in txt.lines() {
+            let line = line.trim().trim_start_matches("http://").trim_start_matches("https://");
+            if is_ipv4_port(line) && seen.insert(line.to_string()) {
+                out.push(format!("http://{line}"));
+            }
         }
     }
-    Ok(fetched)
+    out
+}
+
+/// Cheap, hard-timed probe: open TCP, ask the proxy to CONNECT to YouTube:443
+/// and accept only an HTTP/1.x 200 reply. (ureq's proxy CONNECT could hang.)
+fn probe_proxy(px: &str) -> bool {
+    use std::io::{Read, Write};
+    use std::net::{SocketAddr, TcpStream};
+    let hp = px.trim_start_matches("http://").trim_start_matches("https://");
+    let Ok(addr) = hp.parse::<SocketAddr>() else { return false };
+    let Ok(mut s) = TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(4)) else {
+        return false;
+    };
+    let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+    let _ = s.set_write_timeout(Some(std::time::Duration::from_secs(5)));
+    let req = "CONNECT www.youtube.com:443 HTTP/1.1\r\nHost: www.youtube.com:443\r\nProxy-Connection: keep-alive\r\n\r\n";
+    if s.write_all(req.as_bytes()).is_err() {
+        return false;
+    }
+    let mut buf = [0u8; 64];
+    match s.read(&mut buf) {
+        Ok(n) if n > 0 => {
+            let head = String::from_utf8_lossy(&buf[..n]);
+            head.starts_with("HTTP/1.1 200") || head.starts_with("HTTP/1.0 200")
+        }
+        _ => false,
+    }
+}
+
+fn build_proxy_pool(dead: &std::collections::HashSet<String>) -> Vec<String> {
+    let mut cands: Vec<String> = fetch_proxy_candidates()
+        .into_iter()
+        .filter(|c| !dead.contains(c))
+        .collect();
+    if cands.len() > 900 {
+        // sample evenly so probing stays ~1 minute instead of many
+        let step = cands.len() / 900 + 1;
+        cands = cands.into_iter().step_by(step).collect();
+    }
+    if cands.is_empty() {
+        return Vec::new();
+    }
+    let n_threads = 64usize.min(cands.len());
+    let mut out = Vec::new();
+    std::thread::scope(|s| {
+        let (tx, rx) = std::sync::mpsc::channel();
+        for t in 0..n_threads {
+            let tx = tx.clone();
+            let cands_ref = &cands;
+            s.spawn(move || {
+                let mut i = t;
+                while i < cands_ref.len() {
+                    if probe_proxy(&cands_ref[i]) {
+                        let _ = tx.send(cands_ref[i].clone());
+                    }
+                    i += n_threads;
+                }
+            });
+        }
+        drop(tx);
+        while let Ok(p) = rx.recv() {
+            out.push(p);
+        }
+    });
+    out
+}
+
+/// Download auto-captions (VTT) for a channel/playlist URL into `out_dir` and
+/// write `videos.jsonl` metadata.
+///
+/// Fast path: direct yt-dlp (works on residential IPs). If `auto_proxy` is set
+/// and YouTube bot-blocks the IP (typical on VPS / datacenter networks), it
+/// builds a public HTTP proxy pool, probes it, and downloads in parallel
+/// through rotating proxies — dropping any proxy that gets bot-blocked.
+pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> Result<usize> {
+    std::fs::create_dir_all(out_dir)?;
+    let metas = yt_list(channel_url, opts)?;
+    write_videos_jsonl(out_dir, &metas)?;
+    let already = metas.iter().filter(|m| cached(out_dir, &m.id)).count();
+    if opts.verbose {
+        eprintln!(
+            "[kikura] {} videos listed, {} already cached",
+            metas.len(),
+            already
+        );
+    }
+    let pending: Vec<YtMeta> = metas.into_iter().filter(|m| !cached(out_dir, &m.id)).collect();
+    if pending.is_empty() {
+        return Ok(already);
+    }
+
+    // Explicit proxy, or auto_proxy disabled: plain sequential yt-dlp.
+    if opts.proxy.is_some() || !opts.auto_proxy {
+        let mut fetched = already;
+        for m in &pending {
+            match yt_fetch_one(m, out_dir, opts, opts.proxy.as_deref()) {
+                Ok(_) => fetched += 1,
+                Err(e) => {
+                    if opts.verbose {
+                        eprintln!("[kikura] {} failed: {}", m.id, first_line(&e));
+                    }
+                }
+            }
+        }
+        if opts.verbose && opts.auto_proxy {
+            eprintln!("[kikura] tip: rerun with --proxy <url>, or drop --no-auto-proxy to use the public proxy pool");
+        }
+        return Ok(fetched);
+    }
+
+    // auto_proxy: test direct access on the first pending video.
+    match yt_fetch_one(&pending[0], out_dir, opts, None) {
+        Ok(_) => {
+            if opts.verbose {
+                eprintln!("[kikura] direct YouTube access works — no proxy needed");
+            }
+            let mut fetched = already + 1;
+            for m in &pending[1..] {
+                if yt_fetch_one(m, out_dir, opts, None).is_ok() {
+                    fetched += 1;
+                }
+            }
+            return Ok(fetched);
+        }
+        Err(e) if is_bot_block(&e) => {
+            if opts.verbose {
+                eprintln!("[kikura] this IP is bot-blocked by YouTube — falling back to a public proxy pool (automatic; disable with --no-auto-proxy)");
+            }
+        }
+        Err(e) => {
+            if opts.verbose {
+                eprintln!(
+                    "[kikura] direct fetch failed ({}); trying the proxy pool",
+                    first_line(&e)
+                );
+            }
+        }
+    }
+
+    use std::collections::{HashSet, VecDeque};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    let dead: Arc<Mutex<HashSet<String>>> = Arc::new(Mutex::new(HashSet::new()));
+    let initial = {
+        let d = dead.lock().unwrap().clone();
+        build_proxy_pool(&d)
+    };
+    if opts.verbose {
+        eprintln!("[kikura] proxy pool: {} reachable proxies", initial.len());
+    }
+    let pool: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(initial));
+    let queue: Arc<Mutex<VecDeque<YtMeta>>> = Arc::new(Mutex::new(pending.into_iter().collect()));
+    let ok_count = Arc::new(AtomicUsize::new(already));
+    let fail_count = Arc::new(AtomicUsize::new(0));
+    let done_count = Arc::new(AtomicUsize::new(0));
+    let refresh_lock = Arc::new(Mutex::new(()));
+    let total = queue.lock().unwrap().len();
+    let workers = opts.workers.clamp(1, 16);
+
+    std::thread::scope(|s| {
+        for _ in 0..workers {
+            let queue = Arc::clone(&queue);
+            let pool = Arc::clone(&pool);
+            let dead = Arc::clone(&dead);
+            let ok_count = Arc::clone(&ok_count);
+            let fail_count = Arc::clone(&fail_count);
+            let done_count = Arc::clone(&done_count);
+            let refresh_lock = Arc::clone(&refresh_lock);
+            s.spawn(move || loop {
+                let meta = { queue.lock().unwrap().pop_front() };
+                let Some(meta) = meta else { break };
+                let mut success = false;
+                for attempt in 0..14 {
+                    let px = {
+                        let g = pool.lock().unwrap();
+                        if g.is_empty() {
+                            None
+                        } else {
+                            Some(g[attempt % g.len()].clone())
+                        }
+                    };
+                    let Some(px) = px else {
+                        let _guard = refresh_lock.lock().unwrap();
+                        if pool.lock().unwrap().is_empty() {
+                            let deadset = dead.lock().unwrap().clone();
+                            let fresh = build_proxy_pool(&deadset);
+                            let n = fresh.len();
+                            pool.lock().unwrap().extend(fresh);
+                            if opts.verbose {
+                                eprintln!("[kikura] refreshed proxy pool: {} reachable", n);
+                            }
+                        }
+                        continue;
+                    };
+                    match yt_fetch_one(&meta, out_dir, opts, Some(&px)) {
+                        Ok(_) => {
+                            success = true;
+                            break;
+                        }
+                        Err(e) => {
+                            if is_bot_block(&e) {
+                                dead.lock().unwrap().insert(px.clone());
+                                pool.lock().unwrap().retain(|x| x != &px);
+                            }
+                        }
+                    }
+                }
+                if success {
+                    ok_count.fetch_add(1, Ordering::SeqCst);
+                } else {
+                    fail_count.fetch_add(1, Ordering::SeqCst);
+                }
+                let d = done_count.fetch_add(1, Ordering::SeqCst) + 1;
+                if opts.verbose && d % 20 == 0 {
+                    eprintln!(
+                        "[kikura] fetched {}/{} (failed {})",
+                        d,
+                        total,
+                        fail_count.load(Ordering::SeqCst)
+                    );
+                }
+            });
+        }
+    });
+    let ok = ok_count.load(Ordering::SeqCst);
+    let fail = fail_count.load(Ordering::SeqCst);
+    if opts.verbose {
+        eprintln!("[kikura] done: {ok} ok, {fail} failed");
+    }
+    Ok(ok)
 }
 
 // ---------------------------------------------------------------------------

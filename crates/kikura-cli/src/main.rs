@@ -42,6 +42,12 @@ enum Cmd {
         yt_dlp: String,
         #[arg(long, default_value = "en.*")]
         lang: String,
+        /// Disable the automatic public-proxy fallback (which kicks in when
+        /// YouTube bot-blocks this IP)
+        #[arg(long)]
+        no_auto_proxy: bool,
+        #[arg(long, default_value_t = 8)]
+        workers: usize,
         /// Also write archive.json in the parent dir
         #[arg(long)]
         archive: Option<PathBuf>,
@@ -209,8 +215,16 @@ fn run() -> Result<()> {
     let cli = Cli::parse();
     load_env(&cli);
     match cli.cmd {
-        Cmd::IngestYoutube { channel, dir, show, limit, proxy, yt_dlp, lang, archive } => {
-            let opts = YoutubeOpts { proxy, limit, lang, yt_dlp };
+        Cmd::IngestYoutube { channel, dir, show, limit, proxy, yt_dlp, lang, archive, no_auto_proxy, workers } => {
+            let opts = YoutubeOpts {
+                proxy,
+                auto_proxy: !no_auto_proxy,
+                limit,
+                lang,
+                yt_dlp,
+                workers,
+                verbose: true,
+            };
             let n = youtube_ingest(&channel, &dir, &opts)?;
             println!("fetched {n} transcripts into {}", dir.display());
             let arc = archive_from_vtt_dir(&dir, &show, "youtube")?;
