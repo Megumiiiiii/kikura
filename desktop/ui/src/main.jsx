@@ -336,7 +336,7 @@ function App() {
   const archive = state?.archive || null;
   const view = state?.view || null;
   const resultsRef = useRef(null);
-  const logEndRef = useRef(null);
+  const logListRef = useRef(null);
 
   function pushLog(text, kind = "info") {
     const now = new Date();
@@ -355,6 +355,7 @@ function App() {
 
   useEffect(() => {
     let unlisten = null;
+    let disposed = false;
     listen("kikura-progress", (event) => {
       const p = event.payload || {};
       setProgress({
@@ -368,16 +369,21 @@ function App() {
         pushLog(p.message, "info");
       }
     }).then((fn) => {
-      unlisten = fn;
+      if (disposed) {
+        fn();
+      } else {
+        unlisten = fn;
+      }
     });
     return () => {
+      disposed = true;
       if (unlisten) unlisten();
     };
   }, []);
 
   useEffect(() => {
-    if (showLogs && logEndRef.current) {
-      logEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (showLogs && logListRef.current) {
+      logListRef.current.scrollTop = logListRef.current.scrollHeight;
     }
   }, [logs, showLogs]);
 
@@ -562,14 +568,13 @@ function App() {
               <button type="button" className="logclear" onClick={() => setLogs([])} disabled={!!busy}>Clear</button>
             </div>
             {showLogs && (
-              <div className="loglist">
+              <div className="loglist" ref={logListRef}>
                 {logs.map((entry, idx) => (
                   <div key={idx} className={`logline ${entry.kind}`}>
                     <span className="logts">{entry.time}</span>
                     <span className="logtxt">{entry.text}</span>
                   </div>
                 ))}
-                <div ref={logEndRef} />
               </div>
             )}
           </div>

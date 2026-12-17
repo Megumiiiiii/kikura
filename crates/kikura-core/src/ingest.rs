@@ -325,11 +325,41 @@ fn ytdlp_command(bin: &str) -> Command {
     cmd
 }
 
+fn ytdlp_help_text(bin: &str) -> &'static str {
+    static HELP: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    HELP.get_or_init(|| {
+        ytdlp_command(bin)
+            .arg("--help")
+            .output()
+            .map(|o| {
+                let mut s = String::from_utf8_lossy(&o.stdout).into_owned();
+                s.push_str(&String::from_utf8_lossy(&o.stderr));
+                s
+            })
+            .unwrap_or_default()
+    })
+    .as_str()
+}
+
+/// Newer yt-dlp builds use the Node JS runtime + EJS components to solve
+/// YouTube challenges. Older builds reject these flags, so probe `--help` once
+/// and only pass the flags this binary understands.
+fn add_ytdlp_js_args(cmd: &mut Command, bin: &str) {
+    if !has_node_runtime() {
+        return;
+    }
+    let help = ytdlp_help_text(bin);
+    if help.contains("--js-runtimes") {
+        cmd.args(["--js-runtimes", "node"]);
+    }
+    if help.contains("--remote-components") {
+        cmd.args(["--remote-components", "ejs:github"]);
+    }
+}
+
 fn yt_list(channel_url: &str, opts: &YoutubeOpts) -> Result<Vec<YtMeta>> {
     let mut list_cmd = ytdlp_command(&opts.yt_dlp);
-    if has_node_runtime() {
-        list_cmd.args(["--js-runtimes", "node", "--remote-components", "ejs:github"]);
-    }
+    add_ytdlp_js_args(&mut list_cmd, &opts.yt_dlp);
     list_cmd.args([
         "--flat-playlist",
         "--print",
@@ -418,9 +448,7 @@ fn has_node_runtime() -> bool {
 
 fn yt_fetch_one(m: &YtMeta, out_dir: &Path, opts: &YoutubeOpts, proxy: Option<&str>) -> Result<bool, String> {
     let mut cmd = ytdlp_command(&opts.yt_dlp);
-    if has_node_runtime() {
-        cmd.args(["--js-runtimes", "node", "--remote-components", "ejs:github"]);
-    }
+    add_ytdlp_js_args(&mut cmd, &opts.yt_dlp);
     cmd.args([
         "--skip-download",
         "--write-auto-subs",
@@ -699,10 +727,11 @@ where
     };
 
     use std::collections::{HashSet, VecDeque};
-    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
 
     let dead: Arc<Mutex<HashSet<String>>> = Arc::new(Mutex::new(HashSet::new()));
+    let exhausted = Arc::new(AtomicBool::new(false));
     let initial = {
         let d = dead.lock().unwrap().clone();
         build_proxy_pool(&d)
@@ -735,7 +764,20 @@ where
             let fail_count = Arc::clone(&fail_count);
             let done_count = Arc::clone(&done_count);
             let refresh_lock = Arc::clone(&refresh_lock);
+            let exhausted = Arc::clone(&exhausted);
             s.spawn(move || loop {
+                if exhausted.load(Ordering::SeqCst) {
+                    let Some(meta) = ({ queue.lock().unwrap().pop_front() }) else { break };
+                    fail_count.fetch_add(1, Ordering::SeqCst);
+                    let d = done_count.fetch_add(1, Ordering::SeqCst) + 1;
+                    let cur = base_done + d;
+                    on_progress_ref(
+                        Some(cur),
+                        Some(total_all),
+                        &format!("Skipped [{cur}/{total_all}]: {} (no working proxy available)", meta.id),
+                    );
+                    continue;
+                }
                 let meta = { queue.lock().unwrap().pop_front() };
                 let Some(meta) = meta else { break };
                 let mut success = false;
@@ -750,6 +792,9 @@ where
                     };
                     let Some(px) = px else {
                         let _guard = refresh_lock.lock().unwrap();
+                        if exhausted.load(Ordering::SeqCst) {
+                            break;
+                        }
                         if pool.lock().unwrap().is_empty() {
                             on_progress_ref(
                                 Some(base_done + done_count.load(Ordering::SeqCst)),
@@ -769,6 +814,7 @@ where
                                 eprintln!("[kikura] refreshed proxy pool: {} reachable", n);
                             }
                             if n == 0 {
+                                exhausted.store(true, Ordering::SeqCst);
                                 break;
                             }
                         }

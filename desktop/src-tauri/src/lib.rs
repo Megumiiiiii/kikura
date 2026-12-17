@@ -398,7 +398,7 @@ async fn ingest_youtube(app: AppHandle, req: YoutubeReq) -> Result<Value, String
         clear_derived(&dir);
         let channel = req.channel.trim();
         if channel.is_empty() {
-            return Err("YouTube channel URL is required.".into());
+            return Err("YouTube URL is required.".into());
         }
         let vtt_dir = dir.join("vtt");
         let _ = std::fs::remove_dir_all(&vtt_dir);

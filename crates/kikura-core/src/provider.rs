@@ -161,7 +161,7 @@ impl Provider {
             ),
             "custom" => (
                 env_first(&["KIKURA_BASE_URL"]).ok_or_else(|| anyhow!("missing KIKURA_BASE_URL"))?,
-                env_first(&["KIKURA_API_KEY"]).ok_or_else(|| anyhow!("missing KIKURA_API_KEY"))?,
+                env_first(&["KIKURA_API_KEY"]).unwrap_or_default(),
                 env_first(&["KIKURA_MODEL"]).ok_or_else(|| anyhow!("missing KIKURA_MODEL"))?,
             ),
             other => return Err(anyhow!("unknown provider preset: {other}")),
