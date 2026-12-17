@@ -314,8 +314,19 @@ fn first_line(s: &str) -> String {
     line.chars().take(220).collect()
 }
 
+fn ytdlp_command(bin: &str) -> Command {
+    let mut cmd = Command::new(bin);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd
+}
+
 fn yt_list(channel_url: &str, opts: &YoutubeOpts) -> Result<Vec<YtMeta>> {
-    let mut list_cmd = Command::new(&opts.yt_dlp);
+    let mut list_cmd = ytdlp_command(&opts.yt_dlp);
     list_cmd.args([
         "--flat-playlist",
         "--print",
@@ -377,7 +388,7 @@ fn cached(out_dir: &Path, id: &str) -> bool {
 }
 
 fn yt_fetch_one(m: &YtMeta, out_dir: &Path, opts: &YoutubeOpts, proxy: Option<&str>) -> Result<bool, String> {
-    let mut cmd = Command::new(&opts.yt_dlp);
+    let mut cmd = ytdlp_command(&opts.yt_dlp);
     cmd.args([
         "--skip-download",
         "--write-auto-subs",
@@ -515,10 +526,31 @@ fn build_proxy_pool(dead: &std::collections::HashSet<String>) -> Vec<String> {
 /// builds a public HTTP proxy pool, probes it, and downloads in parallel
 /// through rotating proxies — dropping any proxy that gets bot-blocked.
 pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> Result<usize> {
+    youtube_ingest_with_progress(channel_url, out_dir, opts, |_, _, _| {})
+}
+
+/// Same as [`youtube_ingest`], but invokes `on_progress(current, total, message)`
+/// as videos are listed and fetched so UIs can render a progress bar and live log.
+pub fn youtube_ingest_with_progress<F>(
+    channel_url: &str,
+    out_dir: &Path,
+    opts: &YoutubeOpts,
+    on_progress: F,
+) -> Result<usize>
+where
+    F: Fn(Option<usize>, Option<usize>, &str) + Sync,
+{
     std::fs::create_dir_all(out_dir)?;
+    on_progress(None, None, &format!("Listing videos from {channel_url} via {}...", opts.yt_dlp));
     let metas = yt_list(channel_url, opts)?;
     write_videos_jsonl(out_dir, &metas)?;
+    let total_all = metas.len();
     let already = metas.iter().filter(|m| cached(out_dir, &m.id)).count();
+    on_progress(
+        Some(already),
+        Some(total_all),
+        &format!("Listed {total_all} videos ({already} already cached)"),
+    );
     if opts.verbose {
         eprintln!(
             "[kikura] {} videos listed, {} already cached",
@@ -534,12 +566,33 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
     // Explicit proxy, or auto_proxy disabled: plain sequential yt-dlp.
     if opts.proxy.is_some() || !opts.auto_proxy {
         let mut fetched = already;
+        let mut done = already;
         for m in &pending {
+            on_progress(
+                Some(done),
+                Some(total_all),
+                &format!("Fetching subtitles [{}/{}]: {}", done + 1, total_all, m.title),
+            );
             match yt_fetch_one(m, out_dir, opts, opts.proxy.as_deref()) {
-                Ok(_) => fetched += 1,
+                Ok(_) => {
+                    fetched += 1;
+                    done += 1;
+                    on_progress(
+                        Some(done),
+                        Some(total_all),
+                        &format!("Downloaded [{done}/{total_all}]: {}", m.title),
+                    );
+                }
                 Err(e) => {
+                    done += 1;
+                    let msg = first_line(&e);
+                    on_progress(
+                        Some(done),
+                        Some(total_all),
+                        &format!("Skipped {} [{done}/{total_all}]: {msg}", m.id),
+                    );
                     if opts.verbose {
-                        eprintln!("[kikura] {} failed: {}", m.id, first_line(&e));
+                        eprintln!("[kikura] {} failed: {}", m.id, msg);
                     }
                 }
             }
@@ -551,25 +604,62 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
     }
 
     // auto_proxy: test direct access on the first pending video.
+    on_progress(
+        Some(already),
+        Some(total_all),
+        &format!("Testing direct YouTube access on {}...", pending[0].id),
+    );
     match yt_fetch_one(&pending[0], out_dir, opts, None) {
         Ok(_) => {
+            on_progress(
+                Some(already + 1),
+                Some(total_all),
+                &format!("Direct access works — downloaded [{}/{}]: {}", already + 1, total_all, pending[0].title),
+            );
             if opts.verbose {
                 eprintln!("[kikura] direct YouTube access works — no proxy needed");
             }
             let mut fetched = already + 1;
+            let mut done = already + 1;
             for m in &pending[1..] {
-                if yt_fetch_one(m, out_dir, opts, None).is_ok() {
-                    fetched += 1;
+                match yt_fetch_one(m, out_dir, opts, None) {
+                    Ok(_) => {
+                        fetched += 1;
+                        done += 1;
+                        on_progress(
+                            Some(done),
+                            Some(total_all),
+                            &format!("Downloaded [{done}/{total_all}]: {}", m.title),
+                        );
+                    }
+                    Err(e) => {
+                        done += 1;
+                        on_progress(
+                            Some(done),
+                            Some(total_all),
+                            &format!("Skipped {} [{done}/{total_all}]: {}", m.id, first_line(&e)),
+                        );
+                    }
                 }
             }
             return Ok(fetched);
         }
         Err(e) if is_bot_block(&e) => {
+            on_progress(
+                Some(already),
+                Some(total_all),
+                "IP bot-blocked by YouTube — building public proxy pool...",
+            );
             if opts.verbose {
                 eprintln!("[kikura] this IP is bot-blocked by YouTube — falling back to a public proxy pool (automatic; disable with --no-auto-proxy)");
             }
         }
         Err(e) => {
+            on_progress(
+                Some(already),
+                Some(total_all),
+                &format!("Direct fetch failed ({}); building proxy pool...", first_line(&e)),
+            );
             if opts.verbose {
                 eprintln!(
                     "[kikura] direct fetch failed ({}); trying the proxy pool",
@@ -588,6 +678,11 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
         let d = dead.lock().unwrap().clone();
         build_proxy_pool(&d)
     };
+    on_progress(
+        Some(already),
+        Some(total_all),
+        &format!("Proxy pool ready: {} reachable proxies", initial.len()),
+    );
     if opts.verbose {
         eprintln!("[kikura] proxy pool: {} reachable proxies", initial.len());
     }
@@ -599,6 +694,7 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
     let refresh_lock = Arc::new(Mutex::new(()));
     let total = queue.lock().unwrap().len();
     let workers = opts.workers.clamp(1, 16);
+    let on_progress_ref = &on_progress;
 
     std::thread::scope(|s| {
         for _ in 0..workers {
@@ -625,10 +721,20 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
                     let Some(px) = px else {
                         let _guard = refresh_lock.lock().unwrap();
                         if pool.lock().unwrap().is_empty() {
+                            on_progress_ref(
+                                Some(already + done_count.load(Ordering::SeqCst)),
+                                Some(total_all),
+                                "Refreshing proxy pool...",
+                            );
                             let deadset = dead.lock().unwrap().clone();
                             let fresh = build_proxy_pool(&deadset);
                             let n = fresh.len();
                             pool.lock().unwrap().extend(fresh);
+                            on_progress_ref(
+                                Some(already + done_count.load(Ordering::SeqCst)),
+                                Some(total_all),
+                                &format!("Refreshed proxy pool: {n} reachable proxies"),
+                            );
                             if opts.verbose {
                                 eprintln!("[kikura] refreshed proxy pool: {} reachable", n);
                             }
@@ -654,6 +760,20 @@ pub fn youtube_ingest(channel_url: &str, out_dir: &Path, opts: &YoutubeOpts) -> 
                     fail_count.fetch_add(1, Ordering::SeqCst);
                 }
                 let d = done_count.fetch_add(1, Ordering::SeqCst) + 1;
+                let cur = already + d;
+                if success {
+                    on_progress_ref(
+                        Some(cur),
+                        Some(total_all),
+                        &format!("Downloaded [{cur}/{total_all}]: {}", meta.title),
+                    );
+                } else {
+                    on_progress_ref(
+                        Some(cur),
+                        Some(total_all),
+                        &format!("Failed [{cur}/{total_all}]: {}", meta.id),
+                    );
+                }
                 if opts.verbose && d % 20 == 0 {
                     eprintln!(
                         "[kikura] fetched {}/{} (failed {})",

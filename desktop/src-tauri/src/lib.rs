@@ -5,7 +5,7 @@
 use kikura_core::analyze::{analyze, analyze_summary};
 use kikura_core::ingest::{
     archive_from_vtt_dir, local_dir_ingest, resolve_apple_feed, rss_ingest, save_archive,
-    youtube_ingest, YoutubeOpts,
+    youtube_ingest_with_progress, YoutubeOpts,
 };
 use kikura_core::model::{AnalyzeReport, Archive, Episode};
 use kikura_core::provider::Provider;
@@ -15,7 +15,30 @@ use kikura_core::token::estimate_tokens;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
+
+fn emit_progress(
+    app: &AppHandle,
+    phase: &str,
+    current: Option<usize>,
+    total: Option<usize>,
+    message: impl Into<String>,
+) {
+    let percent = match (current, total) {
+        (Some(c), Some(t)) if t > 0 => Some(((c as f64 / t as f64) * 100.0).round().min(100.0) as u32),
+        _ => None,
+    };
+    let _ = app.emit(
+        "kikura-progress",
+        json!({
+            "phase": phase,
+            "current": current,
+            "total": total,
+            "percent": percent,
+            "message": message.into(),
+        }),
+    );
+}
 
 // ---------------------------------------------------------------------------
 // Workspace files
@@ -118,11 +141,11 @@ impl ProviderReq {
         };
         let base_url = self.base_url.trim().trim_end_matches('/').to_string();
         if base_url.is_empty() {
-            return Err("Base URL wajib diisi".into());
+            return Err("Base URL is required".into());
         }
         let model = self.model.trim().to_string();
         if model.is_empty() {
-            return Err("Nama model wajib diisi".into());
+            return Err("Model name is required".into());
         }
         let reasoning_effort = self
             .reasoning
@@ -279,13 +302,15 @@ fn workspace_state_cmd(app: AppHandle) -> Result<Value, String> {
 async fn reset_workspace(app: AppHandle) -> Result<Value, String> {
     let app2 = app.clone();
     run_blocking(move || {
+        emit_progress(&app2, "reset", Some(0), Some(1), "Clearing workspace files...");
         let dir = workspace_dir(&app2)?;
         for name in ["archive.json", "report.json", "summary.json", "rag.json"] {
             let _ = std::fs::remove_file(dir.join(name));
         }
         let _ = std::fs::remove_dir_all(dir.join("vtt"));
+        emit_progress(&app2, "reset", Some(1), Some(1), "Workspace cleared.");
         let state = workspace_state(&app2)?;
-        Ok(with_notice(state, "Workspace dikosongkan."))
+        Ok(with_notice(state, "Workspace cleared."))
     })
     .await
 }
@@ -300,15 +325,17 @@ async fn ingest_local(app: AppHandle, req: LocalReq) -> Result<Value, String> {
         let show = if req.show.trim().is_empty() { "Local archive" } else { req.show.trim() };
         let src = Path::new(req.dir.trim());
         if !src.is_dir() {
-            return Err(format!("Folder tidak ditemukan: {}", src.display()));
+            return Err(format!("Folder not found: {}", src.display()));
         }
+        emit_progress(&app2, "ingest_local", None, None, format!("Scanning local transcripts in {}...", src.display()));
         let n = local_dir_ingest(src, show, &out).map_err(|e| format!("{e:#}"))?;
         if n == 0 {
             let _ = std::fs::remove_file(&out);
-            return Err("Tidak ada file .vtt / .srt / .txt yang valid di folder itu.".into());
+            return Err("No valid .vtt / .srt / .txt files found in that folder.".into());
         }
+        emit_progress(&app2, "ingest_local", Some(n), Some(n), format!("Ingested {n} episodes from local folder."));
         let state = workspace_state(&app2)?;
-        Ok(with_notice(state, format!("{n} episode di-ingest dari folder lokal.")))
+        Ok(with_notice(state, format!("Ingested {n} episodes from local folder.")))
     })
     .await
 }
@@ -322,15 +349,17 @@ async fn ingest_rss(app: AppHandle, req: RssReq) -> Result<Value, String> {
         let out = dir.join("archive.json");
         let url = req.url.trim();
         if url.is_empty() {
-            return Err("URL RSS wajib diisi.".into());
+            return Err("RSS feed URL is required.".into());
         }
+        emit_progress(&app2, "ingest_rss", None, None, format!("Fetching RSS feed & transcripts from {url}..."));
         let (n, skipped) = rss_ingest(url, &out, req.limit.max(1)).map_err(|e| format!("{e:#}"))?;
         if n == 0 {
             let _ = std::fs::remove_file(&out);
-            return Err(format!("Tidak ada episode bertranskrip (skipped {skipped})."));
+            return Err(format!("No episodes with transcripts found (skipped {skipped})."));
         }
+        emit_progress(&app2, "ingest_rss", Some(n), Some(n), format!("Ingested {n} episodes from RSS ({skipped} skipped without transcripts)."));
         let state = workspace_state(&app2)?;
-        Ok(with_notice(state, format!("{n} episode dari RSS · {skipped} dilewati tanpa transkrip.")))
+        Ok(with_notice(state, format!("{n} episodes from RSS · {skipped} skipped without transcripts.")))
     })
     .await
 }
@@ -344,16 +373,19 @@ async fn ingest_apple(app: AppHandle, req: AppleReq) -> Result<Value, String> {
         let out = dir.join("archive.json");
         let url = req.url.trim();
         if url.is_empty() {
-            return Err("URL Apple Podcasts wajib diisi.".into());
+            return Err("Apple Podcasts URL is required.".into());
         }
+        emit_progress(&app2, "ingest_apple", None, None, format!("Resolving Apple Podcasts feed ({})...", url));
         let feed = resolve_apple_feed(url, req.country.trim()).map_err(|e| format!("{e:#}"))?;
+        emit_progress(&app2, "ingest_apple", None, None, format!("Resolved RSS feed: {feed}. Downloading transcripts..."));
         let (n, skipped) = rss_ingest(&feed, &out, req.limit.max(1)).map_err(|e| format!("{e:#}"))?;
         if n == 0 {
             let _ = std::fs::remove_file(&out);
-            return Err(format!("Feed {feed}: tidak ada episode bertranskrip (skipped {skipped})."));
+            return Err(format!("Feed {feed}: no episodes with transcripts found (skipped {skipped})."));
         }
+        emit_progress(&app2, "ingest_apple", Some(n), Some(n), format!("Ingested {n} episodes from Apple Podcasts ({skipped} skipped)."));
         let state = workspace_state(&app2)?;
-        Ok(with_notice(state, format!("{n} episode dari Apple Podcasts · {skipped} dilewati.")))
+        Ok(with_notice(state, format!("{n} episodes from Apple Podcasts · {skipped} skipped.")))
     })
     .await
 }
@@ -366,7 +398,7 @@ async fn ingest_youtube(app: AppHandle, req: YoutubeReq) -> Result<Value, String
         clear_derived(&dir);
         let channel = req.channel.trim();
         if channel.is_empty() {
-            return Err("URL channel YouTube wajib diisi.".into());
+            return Err("YouTube channel URL is required.".into());
         }
         let vtt_dir = dir.join("vtt");
         let _ = std::fs::remove_dir_all(&vtt_dir);
@@ -381,18 +413,24 @@ async fn ingest_youtube(app: AppHandle, req: YoutubeReq) -> Result<Value, String
             workers: req.workers.max(1),
             verbose: false,
         };
-        let fetched = youtube_ingest(channel, &vtt_dir, &opts).map_err(|e| format!("{e:#}"))?;
+        let app_ev = app2.clone();
+        let fetched = youtube_ingest_with_progress(channel, &vtt_dir, &opts, move |cur, tot, msg| {
+            emit_progress(&app_ev, "ingest_youtube", cur, tot, msg);
+        })
+        .map_err(|e| format!("{e:#}"))?;
         if fetched == 0 {
-            return Err("yt-dlp tidak menghasilkan transkrip. Cek URL channel / koneksi / yt-dlp.".into());
+            return Err("yt-dlp did not download any transcripts. Check the channel URL, connection, or yt-dlp binary.".into());
         }
+        emit_progress(&app2, "ingest_youtube", Some(fetched), Some(fetched), format!("Building archive from {fetched} downloaded VTT files..."));
         let show = if req.show.trim().is_empty() { "YouTube archive" } else { req.show.trim() };
         let archive = archive_from_vtt_dir(&vtt_dir, show, "youtube").map_err(|e| format!("{e:#}"))?;
         if archive.episodes.is_empty() {
-            return Err("File VTT terunduh tapi tidak ada episode valid.".into());
+            return Err("VTT files were downloaded, but no valid episodes could be parsed.".into());
         }
         save_archive(&archive, &dir.join("archive.json")).map_err(|e| format!("{e:#}"))?;
+        emit_progress(&app2, "ingest_youtube", Some(archive.episodes.len()), Some(archive.episodes.len()), format!("Saved archive with {} episodes.", archive.episodes.len()));
         let state = workspace_state(&app2)?;
-        Ok(with_notice(state, format!("{fetched} transkrip YouTube diunduh → {} episode.", archive.episodes.len())))
+        Ok(with_notice(state, format!("Downloaded {fetched} YouTube transcripts → {} episodes.", archive.episodes.len())))
     })
     .await
 }
@@ -403,14 +441,39 @@ async fn analyze_archive(app: AppHandle, req: AnalyzeReq) -> Result<Value, Strin
     run_blocking(move || {
         let dir = workspace_dir(&app2)?;
         let archive: Archive = read_json_opt(&dir.join("archive.json"))
-            .ok_or_else(|| "Belum ada arsip yang di-ingest.".to_string())?;
+            .ok_or_else(|| "No archive ingested yet.".to_string())?;
         if archive.episodes.is_empty() {
-            return Err("Arsip kosong.".into());
+            return Err("Archive is empty.".into());
         }
         let provider = req.provider.build()?;
         apply_stream(&req.provider, req.provider.stream_enabled());
+        emit_progress(
+            &app2,
+            "analyze",
+            None,
+            None,
+            format!(
+                "Packing {} episodes and calling {} via {} (budget {} tokens, max_tokens {})...",
+                archive.episodes.len(),
+                provider.model,
+                provider.name,
+                req.budget_tokens,
+                req.max_tokens
+            ),
+        );
         let report = analyze(&provider, &archive, req.budget_tokens, Some(req.max_tokens))
             .map_err(|e| format!("{e:#}"))?;
+        emit_progress(
+            &app2,
+            "analyze",
+            Some(1),
+            Some(1),
+            format!(
+                "Analysis complete: {}/{} citations verified. Saving report...",
+                report.verification.citations_verified,
+                report.verification.citations_total
+            ),
+        );
         write_json(&dir.join("report.json"), &report)?;
         let _ = std::fs::remove_file(dir.join("summary.json"));
         let _ = std::fs::remove_file(dir.join("rag.json"));
@@ -418,7 +481,7 @@ async fn analyze_archive(app: AppHandle, req: AnalyzeReq) -> Result<Value, Strin
         Ok(with_notice(
             state,
             format!(
-                "Analisis selesai: {} mind change{}, {} abandoned, {} phantom debate{} · {}/{} kutipan terverifikasi.",
+                "Analysis complete: {} mind change{}, {} abandoned, {} phantom debate{} · {}/{} citations verified.",
                 report.findings.mind_changes.len(),
                 if report.findings.mind_changes.len() == 1 { "" } else { "s" },
                 report.findings.abandoned_predictions.len(),
@@ -438,9 +501,9 @@ async fn summarize_episodes(app: AppHandle, req: SummaryReq) -> Result<Value, St
     run_blocking(move || {
         let dir = workspace_dir(&app2)?;
         let archive: Archive = read_json_opt(&dir.join("archive.json"))
-            .ok_or_else(|| "Belum ada arsip yang di-ingest.".to_string())?;
+            .ok_or_else(|| "No archive ingested yet.".to_string())?;
         let report: AnalyzeReport = read_json_opt(&dir.join("report.json"))
-            .ok_or_else(|| "Jalankan analisis forensik dulu.".to_string())?;
+            .ok_or_else(|| "Run the forensic analysis first.".to_string())?;
 
         let mut cited: Vec<String> = Vec::new();
         let mut push = |id: &str| {
@@ -466,19 +529,33 @@ async fn summarize_episodes(app: AppHandle, req: SummaryReq) -> Result<Value, St
             .cloned()
             .collect();
         if episodes.is_empty() {
-            return Err("Temuan tidak mengutip episode apa pun untuk diringkas.".into());
+            return Err("No cited episodes found in the report to summarize.".into());
         }
         let subset = Archive { show: archive.show.clone(), episodes };
         let provider = req.provider.build()?;
         apply_stream(&req.provider, req.provider.stream_enabled());
+        emit_progress(
+            &app2,
+            "summary",
+            None,
+            None,
+            format!("Summarizing {} cited episodes with {} via {}...", subset.episodes.len(), provider.model, provider.name),
+        );
         let summary = analyze_summary(&provider, &subset, req.budget_tokens, Some(req.max_tokens))
             .map_err(|e| format!("{e:#}"))?;
+        emit_progress(
+            &app2,
+            "summary",
+            Some(summary.findings.episode_summaries.len()),
+            Some(summary.findings.episode_summaries.len()),
+            format!("Summarized {} episodes. Saving...", summary.findings.episode_summaries.len()),
+        );
         write_json(&dir.join("summary.json"), &summary)?;
         let state = workspace_state(&app2)?;
         Ok(with_notice(
             state,
             format!(
-                "Ringkasan {} episode selesai ({} prompt → {} completion token).",
+                "Summarized {} episodes ({} prompt → {} completion tokens).",
                 summary.findings.episode_summaries.len(),
                 summary.prompt_tokens,
                 summary.completion_tokens
@@ -494,11 +571,18 @@ async fn run_rag(app: AppHandle, req: RagReq) -> Result<Value, String> {
     run_blocking(move || {
         let dir = workspace_dir(&app2)?;
         let archive: Archive = read_json_opt(&dir.join("archive.json"))
-            .ok_or_else(|| "Belum ada arsip yang di-ingest.".to_string())?;
+            .ok_or_else(|| "No archive ingested yet.".to_string())?;
         let report: AnalyzeReport = read_json_opt(&dir.join("report.json"))
-            .ok_or_else(|| "Jalankan analisis forensik dulu.".to_string())?;
+            .ok_or_else(|| "Run the forensic analysis first.".to_string())?;
         let provider = req.provider.build()?;
         apply_stream(&req.provider, false);
+        emit_progress(
+            &app2,
+            "rag",
+            None,
+            None,
+            format!("Running BM25 chunked RAG ablation (top_k={}, chunk_chars={}) with {}...", req.top_k, req.chunk_chars, provider.model),
+        );
         let rag = run_baseline(
             &provider,
             &archive,
@@ -509,12 +593,19 @@ async fn run_rag(app: AppHandle, req: RagReq) -> Result<Value, String> {
             req.limit_queries,
         )
         .map_err(|e| format!("{e:#}"))?;
+        emit_progress(
+            &app2,
+            "rag",
+            Some(rag.queries.len()),
+            Some(rag.queries.len()),
+            format!("RAG ablation complete ({} queries). Saving...", rag.queries.len()),
+        );
         write_json(&dir.join("rag.json"), &rag)?;
         let state = workspace_state(&app2)?;
         Ok(with_notice(
             state,
             format!(
-                "RAG ablation selesai: {} pertanyaan · recall {:.0}% · quote hit {:.0}%.",
+                "RAG ablation complete: {} queries · recall {:.0}% · quote hit {:.0}%.",
                 rag.queries.len(),
                 rag.avg_quote_recall * 100.0,
                 rag.quote_hit_rate * 100.0

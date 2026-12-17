@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { open } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import "./styles.css";
@@ -309,6 +310,9 @@ function App() {
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState("");
   const [elapsed, setElapsed] = useState(0);
+  const [progress, setProgress] = useState(null);
+  const [logs, setLogs] = useState([]);
+  const [showLogs, setShowLogs] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState("mind_changes");
@@ -331,12 +335,50 @@ function App() {
   const archive = state?.archive || null;
   const view = state?.view || null;
   const resultsRef = useRef(null);
+  const logEndRef = useRef(null);
+
+  function pushLog(text, kind = "info") {
+    const now = new Date();
+    const time = now.toTimeString().slice(0, 8);
+    setLogs((prev) => {
+      const next = [...prev, { time, text, kind }];
+      return next.length > 300 ? next.slice(next.length - 300) : next;
+    });
+  }
 
   useEffect(() => {
     invoke("workspace_state_cmd")
       .then((res) => setState(res))
       .catch((e) => setError(String(e)));
   }, []);
+
+  useEffect(() => {
+    let unlisten = null;
+    listen("kikura-progress", (event) => {
+      const p = event.payload || {};
+      setProgress({
+        phase: p.phase || "",
+        current: p.current ?? null,
+        total: p.total ?? null,
+        percent: p.percent ?? null,
+        message: p.message || "",
+      });
+      if (p.message) {
+        pushLog(p.message, "info");
+      }
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (showLogs && logEndRef.current) {
+      logEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [logs, showLogs]);
 
   useEffect(() => {
     if (!view || !resultsRef.current) return;
@@ -359,16 +401,25 @@ function App() {
     setError("");
     setNotice("");
     setBusy(label);
+    setProgress({ phase: cmd, current: null, total: null, percent: null, message: label });
+    setShowLogs(true);
+    pushLog(label, "start");
     try {
       const res = await invoke(cmd, args);
       setState(res);
-      if (res?.notice) setNotice(res.notice);
+      if (res?.notice) {
+        setNotice(res.notice);
+        pushLog(res.notice, "ok");
+      }
       return res;
     } catch (e) {
-      setError(String(e));
+      const msg = String(e);
+      setError(msg);
+      pushLog(`Error: ${msg}`, "error");
       return null;
     } finally {
       setBusy("");
+      setProgress(null);
     }
   }
 
@@ -390,7 +441,7 @@ function App() {
 
   async function onBrowseFolder() {
     try {
-      const picked = await open({ directory: true, multiple: false, title: "Pilih folder transkrip (.vtt / .srt / .txt)" });
+      const picked = await open({ directory: true, multiple: false, title: "Select transcript folder (.vtt / .srt / .txt)" });
       if (typeof picked === "string") setLocal((v) => ({ ...v, dir: picked }));
     } catch (e) {
       setError(String(e));
@@ -399,43 +450,43 @@ function App() {
 
   async function onIngest() {
     if (srcType === "local") {
-      if (!local.dir.trim()) return setError("Pilih folder transkrip dulu.");
-      await runCmd("ingest_local", { req: { dir: local.dir.trim(), show: local.show.trim() } }, "Membaca folder transkrip lokal…");
+      if (!local.dir.trim()) return setError("Please select a transcript folder first.");
+      await runCmd("ingest_local", { req: { dir: local.dir.trim(), show: local.show.trim() } }, "Reading local transcript folder…");
     } else if (srcType === "rss") {
-      if (!rss.url.trim()) return setError("Isi URL RSS dulu.");
-      await runCmd("ingest_rss", { req: { url: rss.url.trim(), limit: numOr(rss.limit, 50) } }, "Mengambil RSS + transkrip…");
+      if (!rss.url.trim()) return setError("Please enter an RSS feed URL first.");
+      await runCmd("ingest_rss", { req: { url: rss.url.trim(), limit: numOr(rss.limit, 50) } }, "Fetching RSS feed & transcripts…");
     } else if (srcType === "apple") {
-      if (!apple.url.trim()) return setError("Isi URL Apple Podcasts dulu.");
-      await runCmd("ingest_apple", { req: { url: apple.url.trim(), country: apple.country.trim() || "us", limit: numOr(apple.limit, 50) } }, "Resolve feed Apple + ambil transkrip…");
+      if (!apple.url.trim()) return setError("Please enter an Apple Podcasts URL first.");
+      await runCmd("ingest_apple", { req: { url: apple.url.trim(), country: apple.country.trim() || "us", limit: numOr(apple.limit, 50) } }, "Resolving Apple Podcasts feed & transcripts…");
     } else {
-      if (!yt.channel.trim()) return setError("Isi URL channel YouTube dulu.");
+      if (!yt.channel.trim()) return setError("Please enter a YouTube channel or playlist URL first.");
       await runCmd("ingest_youtube", {
         req: {
           channel: yt.channel.trim(), show: yt.show.trim(), limit: numOr(yt.limit, 120),
           workers: numOr(yt.workers, 6), lang: yt.lang.trim() || "en.*", proxy: yt.proxy.trim(),
           auto_proxy: !!yt.auto_proxy, yt_dlp: yt.yt_dlp.trim() || "yt-dlp",
         },
-      }, "Mengunduh transkrip YouTube via yt-dlp…");
+      }, "Downloading YouTube transcripts via yt-dlp…");
     }
   }
 
   async function onAnalyze() {
-    if (!archive) return setError("Ingest arsip dulu.");
-    if (!provider.model.trim() || !provider.base_url.trim()) return setError("Base URL dan model wajib diisi.");
+    if (!archive) return setError("Please ingest an archive first.");
+    if (!provider.model.trim() || !provider.base_url.trim()) return setError("Base URL and model are required.");
     const res = await runCmd("analyze_archive", {
       req: {
         provider: providerPayload(),
         budget_tokens: numOr(adv.budget_tokens, 3600000),
         max_tokens: numOr(adv.max_tokens, 64000),
       },
-    }, "Memanggil model untuk analisis seluruh arsip (bisa beberapa menit)…");
+    }, "Running whole-archive forensic analysis (this may take a few minutes)…");
     if (res) setTab("mind_changes");
   }
 
   async function onSummarize() {
     const res = await runCmd("summarize_episodes", {
       req: { provider: providerPayload(), budget_tokens: 900000, max_tokens: 24000 },
-    }, "Merangkum episode yang dikutip temuan…");
+    }, "Summarizing cited episodes…");
     if (res?.view?.summary?.episodes?.length) setTab("summary");
   }
 
@@ -448,13 +499,13 @@ function App() {
         max_tokens: numOr(ragOpts.max_tokens, 900),
         limit_queries: Number(ragOpts.limit_queries) > 0 ? Number(ragOpts.limit_queries) : 0,
       },
-    }, "Menjalankan RAG ablation (beberapa panggilan model)…");
+    }, "Running RAG ablation (multiple model calls)…");
     if (res?.view?.rag) setTab("rag");
   }
 
   async function onReset() {
-    if (!window.confirm("Kosongkan workspace (arsip, report, summary, RAG)? File di disk akan dihapus.")) return;
-    await runCmd("reset_workspace", {}, "Mengosongkan workspace…");
+    if (!window.confirm("Clear workspace (archive, report, summaries, RAG)? Files on disk will be deleted.")) return;
+    await runCmd("reset_workspace", {}, "Clearing workspace…");
     setTab("mind_changes");
   }
 
@@ -480,8 +531,46 @@ function App() {
         {error && <div className="alert error"><b>Error:</b> {error}</div>}
         {notice && <div className="alert ok">{notice}</div>}
         {busy && (
-          <div className="busybar">
-            <span className="spinner" /> {busy} <span className="secs">{elapsed}s</span>
+          <div className="busybox">
+            <div className="busybar">
+              <span className="spinner" />
+              <span className="busymsg">{progress?.message || busy}</span>
+              <span className="secs">
+                {progress?.current != null && progress?.total != null
+                  ? `${progress.current}/${progress.total} · ${progress.percent ?? 0}% · `
+                  : ""}
+                {elapsed}s
+              </span>
+            </div>
+            <div className="progress-track" role="progressbar" aria-valuenow={progress?.percent ?? undefined} aria-valuemin={0} aria-valuemax={100}>
+              <div
+                className={`progress-fill${progress?.percent == null ? " indeterminate" : ""}`}
+                style={progress?.percent != null ? { width: `${progress.percent}%` } : undefined}
+              />
+            </div>
+          </div>
+        )}
+
+        {logs.length > 0 && (
+          <div className="logbox">
+            <div className="loghead">
+              <button type="button" className="logtoggle" onClick={() => setShowLogs((v) => !v)}>
+                <IconChevron />
+                <span>Activity log ({logs.length})</span>
+              </button>
+              <button type="button" className="logclear" onClick={() => setLogs([])} disabled={!!busy}>Clear</button>
+            </div>
+            {showLogs && (
+              <div className="loglist">
+                {logs.map((entry, idx) => (
+                  <div key={idx} className={`logline ${entry.kind}`}>
+                    <span className="logts">{entry.time}</span>
+                    <span className="logtxt">{entry.text}</span>
+                  </div>
+                ))}
+                <div ref={logEndRef} />
+              </div>
+            )}
           </div>
         )}
 
@@ -497,8 +586,8 @@ function App() {
           <div className="stephead">
             <span className="step">1</span>
             <div>
-              <h2>Sumber arsip</h2>
-              <div className="who">Folder transkrip lokal, RSS, Apple Podcasts, atau channel YouTube.</div>
+              <h2>Archive source</h2>
+              <div className="who">Local transcript folder, RSS feed, Apple Podcasts, or YouTube channel.</div>
             </div>
           </div>
 
@@ -515,31 +604,31 @@ function App() {
           )}
 
           <div className="srctabs">
-            {[["local", "Folder lokal"], ["rss", "RSS feed"], ["apple", "Apple Podcasts"], ["youtube", "YouTube channel"]].map(([id, label]) => (
+            {[["local", "Local folder"], ["rss", "RSS feed"], ["apple", "Apple Podcasts"], ["youtube", "YouTube channel"]].map(([id, label]) => (
               <button key={id} className={`pill${srcType === id ? " on" : ""}`} onClick={() => setSrcType(id)} type="button">{label}</button>
             ))}
           </div>
 
           {srcType === "local" && (
             <div className="formgrid">
-              <label className="wide">Folder transkrip (.vtt / .srt / .txt)
+              <label className="wide">Transcript folder (.vtt / .srt / .txt)
                 <div className="row">
                   <input value={local.dir} onChange={(e) => setLocal({ ...local, dir: e.target.value })} placeholder="C:\transcripts\my-show" />
-                  <button className="ghostbtn" type="button" onClick={onBrowseFolder}>Pilih…</button>
+                  <button className="ghostbtn" type="button" onClick={onBrowseFolder}>Browse…</button>
                 </div>
               </label>
-              <label className="wide">Nama show
-                <input value={local.show} onChange={(e) => setLocal({ ...local, show: e.target.value })} placeholder="Contoh: My Podcast" />
+              <label className="wide">Show name
+                <input value={local.show} onChange={(e) => setLocal({ ...local, show: e.target.value })} placeholder="e.g. My Podcast" />
               </label>
             </div>
           )}
 
           {srcType === "rss" && (
             <div className="formgrid">
-              <label className="wide">URL RSS feed (harus menyertakan transcript)
+              <label className="wide">RSS feed URL (must include transcripts)
                 <input value={rss.url} onChange={(e) => setRss({ ...rss, url: e.target.value })} placeholder="https://example.com/feed.xml" />
               </label>
-              <label>Limit episode
+              <label>Episode limit
                 <input value={rss.limit} onChange={(e) => setRss({ ...rss, limit: e.target.value })} inputMode="numeric" />
               </label>
             </div>
@@ -547,13 +636,13 @@ function App() {
 
           {srcType === "apple" && (
             <div className="formgrid">
-              <label className="wide">URL Apple Podcasts
+              <label className="wide">Apple Podcasts URL
                 <input value={apple.url} onChange={(e) => setApple({ ...apple, url: e.target.value })} placeholder="https://podcasts.apple.com/us/podcast/.../id123456" />
               </label>
-              <label>Negara toko
+              <label>Store country
                 <input value={apple.country} onChange={(e) => setApple({ ...apple, country: e.target.value })} placeholder="us" />
               </label>
-              <label>Limit episode
+              <label>Episode limit
                 <input value={apple.limit} onChange={(e) => setApple({ ...apple, limit: e.target.value })} inputMode="numeric" />
               </label>
             </div>
@@ -562,38 +651,38 @@ function App() {
           {srcType === "youtube" && (
             <>
               <div className="formgrid">
-                <label className="wide">URL channel / playlist YouTube
+                <label className="wide">YouTube channel / playlist URL
                   <input value={yt.channel} onChange={(e) => setYt({ ...yt, channel: e.target.value })} placeholder="https://www.youtube.com/@channel/videos" />
                 </label>
-                <label>Nama show
+                <label>Show name
                   <input value={yt.show} onChange={(e) => setYt({ ...yt, show: e.target.value })} placeholder="My Channel Archive" />
                 </label>
-                <label>Limit video
+                <label>Video limit
                   <input value={yt.limit} onChange={(e) => setYt({ ...yt, limit: e.target.value })} inputMode="numeric" />
                 </label>
                 <label>Workers
                   <input value={yt.workers} onChange={(e) => setYt({ ...yt, workers: e.target.value })} inputMode="numeric" />
                 </label>
-                <label>Bahasa subtitle
+                <label>Subtitle language
                   <input value={yt.lang} onChange={(e) => setYt({ ...yt, lang: e.target.value })} placeholder="en.*" />
                 </label>
-                <label>Proxy (opsional)
+                <label>Proxy (optional)
                   <input value={yt.proxy} onChange={(e) => setYt({ ...yt, proxy: e.target.value })} placeholder="http://host:port" />
                 </label>
-                <label>Binary yt-dlp
+                <label>yt-dlp binary
                   <input value={yt.yt_dlp} onChange={(e) => setYt({ ...yt, yt_dlp: e.target.value })} placeholder="yt-dlp" />
                 </label>
                 <label className="check wide">
                   <input type="checkbox" checked={yt.auto_proxy} onChange={(e) => setYt({ ...yt, auto_proxy: e.target.checked })} />
-                  Auto fallback ke proxy publik kalau IP kena bot-check (datacenter/VPS)
+                  Auto-fallback to public proxy pool if IP is bot-blocked (datacenter/VPS)
                 </label>
               </div>
-              <div className="hint">Butuh <code>yt-dlp</code> terpasang &amp; ada di PATH (atau isi path binary-nya). Di IP rumah biasanya langsung jalan.</div>
+              <div className="hint">Requires <code>yt-dlp</code> installed and on PATH (or specify the binary path). Usually works directly on residential IPs.</div>
             </>
           )}
 
           <div className="actions">
-            <button className="primary" disabled={!!busy} onClick={onIngest}>Ingest arsip</button>
+            <button className="primary" disabled={!!busy} onClick={onIngest}>Ingest archive</button>
           </div>
         </section>
 
@@ -603,7 +692,7 @@ function App() {
             <span className="step">2</span>
             <div>
               <h2>Provider &amp; model</h2>
-              <div className="who">OpenAI-compatible endpoint. API key hanya di memori sesi ini — tidak ditulis ke disk.</div>
+              <div className="who">OpenAI-compatible endpoint. API key stays in memory for this session only — never written to disk.</div>
             </div>
           </div>
           <div className="formgrid">
@@ -619,7 +708,7 @@ function App() {
               <input value={provider.base_url} onChange={(e) => setProvider({ ...provider, base_url: e.target.value })} placeholder="https://api.example/v1" />
             </label>
             <label className="wide">API key
-              <input type="password" autoComplete="off" value={provider.api_key} onChange={(e) => setProvider({ ...provider, api_key: e.target.value })} placeholder="sk-… (tidak disimpan)" />
+              <input type="password" autoComplete="off" value={provider.api_key} onChange={(e) => setProvider({ ...provider, api_key: e.target.value })} placeholder="sk-… (not saved)" />
             </label>
             <label>Reasoning effort
               <select value={provider.reasoning} onChange={(e) => setProvider({ ...provider, reasoning: e.target.value })}>
@@ -631,13 +720,13 @@ function App() {
             </label>
             <label className="check">
               <input type="checkbox" checked={provider.stream} onChange={(e) => setProvider({ ...provider, stream: e.target.checked })} />
-              SSE streaming (disarankan untuk arsip besar)
+              SSE streaming (recommended for large archives)
             </label>
           </div>
           <details className="adv">
-            <summary>Batas analisis lanjutan</summary>
+            <summary>Advanced analysis limits</summary>
             <div className="formgrid">
-              <label>Budget input tokens
+              <label>Input token budget
                 <input value={adv.budget_tokens} onChange={(e) => setAdv({ ...adv, budget_tokens: e.target.value })} inputMode="numeric" />
               </label>
               <label>Max output tokens
@@ -652,15 +741,15 @@ function App() {
           <div className="stephead">
             <span className="step">3</span>
             <div>
-              <h2>Analisis &amp; verifikasi</h2>
-              <div className="who">Mengirim seluruh arsip dalam satu request, lalu memverifikasi tiap kutipan secara deterministik.</div>
+              <h2>Analyze &amp; verify</h2>
+              <div className="who">Sends the entire archive in one request, then deterministically verifies every citation against raw transcripts.</div>
             </div>
           </div>
           <div className="actions">
             <button className="primary" disabled={!!busy || !archive} onClick={onAnalyze}>
-              Jalankan analisis forensik
+              Run forensic analysis
             </button>
-            {!archive && <span className="hint">Ingest arsip dulu di langkah 1.</span>}
+            {!archive && <span className="hint">Ingest an archive first in step 1.</span>}
           </div>
         </section>
 
@@ -684,18 +773,18 @@ function App() {
                 <span><b>{fmtWall(view.run.elapsed_ms)}</b> wall</span>
               </div>
               <div className="actions">
-                <button className="ghostbtn" disabled={!!busy} onClick={onSummarize}>Buat ringkasan video terkait</button>
-                <button className="ghostbtn" disabled={!!busy} onClick={onRag}>Jalankan RAG ablation</button>
+                <button className="ghostbtn" disabled={!!busy} onClick={onSummarize}>Summarize cited videos</button>
+                <button className="ghostbtn" disabled={!!busy} onClick={onRag}>Run RAG ablation</button>
               </div>
               <details className="adv">
-                <summary>Opsi RAG ablation</summary>
+                <summary>RAG ablation options</summary>
                 <div className="formgrid four">
                   <label>Top K<input value={ragOpts.top_k} onChange={(e) => setRagOpts({ ...ragOpts, top_k: e.target.value })} inputMode="numeric" /></label>
                   <label>Chunk chars<input value={ragOpts.chunk_chars} onChange={(e) => setRagOpts({ ...ragOpts, chunk_chars: e.target.value })} inputMode="numeric" /></label>
                   <label>Max tokens<input value={ragOpts.max_tokens} onChange={(e) => setRagOpts({ ...ragOpts, max_tokens: e.target.value })} inputMode="numeric" /></label>
-                  <label>Limit queries (0=semua)<input value={ragOpts.limit_queries} onChange={(e) => setRagOpts({ ...ragOpts, limit_queries: e.target.value })} inputMode="numeric" /></label>
+                  <label>Limit queries (0=all)<input value={ragOpts.limit_queries} onChange={(e) => setRagOpts({ ...ragOpts, limit_queries: e.target.value })} inputMode="numeric" /></label>
                 </div>
-                <div className="hint">RAG memakai provider/model/API key yang sedang diisi di langkah 2.</div>
+                <div className="hint">RAG uses the provider, model, and API key currently configured in step 2.</div>
               </details>
             </div>
 
@@ -709,15 +798,15 @@ function App() {
 
             {tab === "mind_changes" && (
               view.mind_changes.length ? view.mind_changes.map((m, i) => <MindCard key={i} m={m} />)
-                : <div className="empty">Tidak ada mind change yang lolos verifikasi.</div>
+                : <div className="empty">No verified mind changes found.</div>
             )}
             {tab === "abandoned_predictions" && (
               view.abandoned_predictions.length ? view.abandoned_predictions.map((a, i) => <AbandonedCard key={i} a={a} />)
-                : <div className="empty">Tidak ada abandoned prediction.</div>
+                : <div className="empty">No abandoned predictions found.</div>
             )}
             {tab === "phantom_debates" && (
               view.phantom_debates.length ? view.phantom_debates.map((d, i) => <DebateCard key={i} d={d} />)
-                : <div className="empty">Tidak ada phantom debate.</div>
+                : <div className="empty">No phantom debates found.</div>
             )}
             {tab === "summary" && <SummaryPanel view={view} />}
             {tab === "rag" && <RagPanel view={view} />}
