@@ -419,7 +419,10 @@ async fn ingest_youtube(app: AppHandle, req: YoutubeReq) -> Result<Value, String
         })
         .map_err(|e| format!("{e:#}"))?;
         if fetched == 0 {
-            return Err("yt-dlp did not download any transcripts. Check the channel URL, connection, or yt-dlp binary.".into());
+            return Err(format!(
+                "No transcripts were downloaded for language '{}'. The video(s) may have no captions in that language — check the activity log, subtitle language, or URL.",
+                opts.lang
+            ));
         }
         emit_progress(&app2, "ingest_youtube", Some(fetched), Some(fetched), format!("Building archive from {fetched} downloaded VTT files..."));
         let show = if req.show.trim().is_empty() { "YouTube archive" } else { req.show.trim() };

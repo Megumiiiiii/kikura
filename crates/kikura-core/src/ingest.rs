@@ -328,7 +328,7 @@ fn ytdlp_command(bin: &str) -> Command {
 fn yt_list(channel_url: &str, opts: &YoutubeOpts) -> Result<Vec<YtMeta>> {
     let mut list_cmd = ytdlp_command(&opts.yt_dlp);
     if has_node_runtime() {
-        list_cmd.args(["--js-runtimes", "node"]);
+        list_cmd.args(["--js-runtimes", "node", "--remote-components", "ejs:github"]);
     }
     list_cmd.args([
         "--flat-playlist",
@@ -419,7 +419,7 @@ fn has_node_runtime() -> bool {
 fn yt_fetch_one(m: &YtMeta, out_dir: &Path, opts: &YoutubeOpts, proxy: Option<&str>) -> Result<bool, String> {
     let mut cmd = ytdlp_command(&opts.yt_dlp);
     if has_node_runtime() {
-        cmd.args(["--js-runtimes", "node"]);
+        cmd.args(["--js-runtimes", "node", "--remote-components", "ejs:github"]);
     }
     cmd.args([
         "--skip-download",
@@ -447,7 +447,17 @@ fn yt_fetch_one(m: &YtMeta, out_dir: &Path, opts: &YoutubeOpts, proxy: Option<&s
     if cached(out_dir, &m.id) {
         return Ok(true);
     }
-    Err(String::from_utf8_lossy(&out.stderr).to_string())
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    if stdout.contains("There are no subtitles for the requested languages")
+        || stdout.contains("has no subtitles")
+    {
+        return Err(format!("no subtitles available for language '{}'", opts.lang));
+    }
+    if stderr.trim().is_empty() && !stdout.trim().is_empty() {
+        return Err(stdout.into_owned());
+    }
+    Err(stderr.into_owned())
 }
 
 fn is_bot_block(stderr: &str) -> bool {
