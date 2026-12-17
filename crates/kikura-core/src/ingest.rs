@@ -327,6 +327,9 @@ fn ytdlp_command(bin: &str) -> Command {
 
 fn yt_list(channel_url: &str, opts: &YoutubeOpts) -> Result<Vec<YtMeta>> {
     let mut list_cmd = ytdlp_command(&opts.yt_dlp);
+    if has_node_runtime() {
+        list_cmd.args(["--js-runtimes", "node"]);
+    }
     list_cmd.args([
         "--flat-playlist",
         "--print",
@@ -754,6 +757,9 @@ where
                             );
                             if opts.verbose {
                                 eprintln!("[kikura] refreshed proxy pool: {} reachable", n);
+                            }
+                            if n == 0 {
+                                break;
                             }
                         }
                         continue;

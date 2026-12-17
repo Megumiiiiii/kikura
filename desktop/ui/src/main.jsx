@@ -459,7 +459,7 @@ function App() {
       if (!apple.url.trim()) return setError("Please enter an Apple Podcasts URL first.");
       await runCmd("ingest_apple", { req: { url: apple.url.trim(), country: apple.country.trim() || "us", limit: numOr(apple.limit, 50) } }, "Resolving Apple Podcasts feed & transcripts…");
     } else {
-      if (!yt.channel.trim()) return setError("Please enter a YouTube channel or playlist URL first.");
+      if (!yt.channel.trim()) return setError("Please enter a YouTube video, playlist, or channel URL first.");
       await runCmd("ingest_youtube", {
         req: {
           channel: yt.channel.trim(), show: yt.show.trim(), limit: numOr(yt.limit, 120),
@@ -604,7 +604,7 @@ function App() {
           )}
 
           <div className="srctabs">
-            {[["local", "Local folder"], ["rss", "RSS feed"], ["apple", "Apple Podcasts"], ["youtube", "YouTube channel"]].map(([id, label]) => (
+            {[["local", "Local folder"], ["rss", "RSS feed"], ["apple", "Apple Podcasts"], ["youtube", "YouTube"]].map(([id, label]) => (
               <button key={id} className={`pill${srcType === id ? " on" : ""}`} onClick={() => setSrcType(id)} type="button">{label}</button>
             ))}
           </div>
@@ -651,8 +651,8 @@ function App() {
           {srcType === "youtube" && (
             <>
               <div className="formgrid">
-                <label className="wide">YouTube channel / playlist URL
-                  <input value={yt.channel} onChange={(e) => setYt({ ...yt, channel: e.target.value })} placeholder="https://www.youtube.com/@channel/videos" />
+                <label className="wide">YouTube video, playlist, or channel URL
+                  <input value={yt.channel} onChange={(e) => setYt({ ...yt, channel: e.target.value })} placeholder="https://www.youtube.com/watch?v=... or https://www.youtube.com/@channel/videos" />
                 </label>
                 <label>Show name
                   <input value={yt.show} onChange={(e) => setYt({ ...yt, show: e.target.value })} placeholder="My Channel Archive" />
