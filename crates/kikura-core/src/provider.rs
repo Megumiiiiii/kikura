@@ -205,7 +205,10 @@ impl Provider {
             .timeout_read(Duration::from_secs(7200))
             .timeout_write(Duration::from_secs(120))
             .build();
-        let mut req = agent.post(&url).set("Authorization", &format!("Bearer {}", self.api_key));
+        let mut req = agent.post(&url);
+        if !self.api_key.is_empty() {
+            req = req.set("Authorization", &format!("Bearer {}", self.api_key));
+        }
         req = self.apply_provider_headers(req);
         let resp = match req.send_json(&body) {
             Ok(r) => r,
@@ -279,7 +282,10 @@ impl Provider {
             .timeout_read(Duration::from_secs(7200))
             .timeout_write(Duration::from_secs(120))
             .build();
-        let mut req = agent.post(&url).set("Authorization", &format!("Bearer {}", self.api_key));
+        let mut req = agent.post(&url);
+        if !self.api_key.is_empty() {
+            req = req.set("Authorization", &format!("Bearer {}", self.api_key));
+        }
         req = self.apply_provider_headers(req);
         let resp = match req.send_json(&body) {
             Ok(r) => r,

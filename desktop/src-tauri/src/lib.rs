@@ -9,7 +9,7 @@ use kikura_core::ingest::{
 };
 use kikura_core::model::{AnalyzeReport, Archive, Episode};
 use kikura_core::provider::Provider;
-use kikura_core::rag::{run_baseline, RagReport};
+use kikura_core::rag::{run_baseline_with_progress, RagReport};
 use kikura_core::showcase::build_showcase;
 use kikura_core::token::estimate_tokens;
 use serde::Deserialize;
@@ -586,7 +586,8 @@ async fn run_rag(app: AppHandle, req: RagReq) -> Result<Value, String> {
             None,
             format!("Running BM25 chunked RAG ablation (top_k={}, chunk_chars={}) with {}...", req.top_k, req.chunk_chars, provider.model),
         );
-        let rag = run_baseline(
+        let app_ev = app2.clone();
+        let rag = run_baseline_with_progress(
             &provider,
             &archive,
             &report.findings,
@@ -594,6 +595,9 @@ async fn run_rag(app: AppHandle, req: RagReq) -> Result<Value, String> {
             req.top_k.max(1),
             Some(req.max_tokens),
             req.limit_queries,
+            move |cur, tot, msg| {
+                emit_progress(&app_ev, "rag", Some(cur), Some(tot), msg);
+            },
         )
         .map_err(|e| format!("{e:#}"))?;
         emit_progress(

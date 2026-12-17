@@ -162,6 +162,7 @@ function DebateCard({ d }) {
 function RagPanel({ view }) {
   const rag = view.rag;
   if (!rag) return null;
+  const queries = rag.queries || [];
   const v = view.verification || {};
   const savantRate = v.total ? (v.verified || 0) / v.total : 0;
   return (
@@ -175,12 +176,12 @@ function RagPanel({ view }) {
           <div className="k">Savant whole-archive</div>
           <div className="v">{pct(savantRate)}</div>
           <div className="d">{v.verified || 0}/{v.total || 0} quotes verbatim</div>
-          <div className="bar"><i style={{ width: `${savantRate * 100}%` }} /></div>
+          <div className="bar ok"><i style={{ width: `${savantRate * 100}%` }} /></div>
         </div>
         <div className="metric dim">
           <div className="k">Chunked RAG</div>
           <div className="v">{pct(rag.avg_quote_recall)}</div>
-          <div className="d">avg quote recall ({rag.queries.length} questions)</div>
+          <div className="d">avg quote recall ({queries.length} questions)</div>
           <div className="bar"><i style={{ width: `${rag.avg_quote_recall * 100}%` }} /></div>
         </div>
         <div className="metric dim">
@@ -197,8 +198,8 @@ function RagPanel({ view }) {
         </div>
       </div>
       <details className="answers">
-        <summary>Show the {rag.queries.length} baseline answers</summary>
-        {rag.queries.map((q, i) => (
+        <summary>Show the {queries.length} baseline answers</summary>
+        {queries.map((q, i) => (
           <div className="qrow" key={i}>
             <div className="qmeta">{q.kind} · quote recall {pct(q.quote_recall)} · right episode {q.right_episode ? "yes" : "no"}</div>
             <div className="q">{q.question}</div>
@@ -797,15 +798,15 @@ function App() {
             </div>
 
             {tab === "mind_changes" && (
-              view.mind_changes.length ? view.mind_changes.map((m, i) => <MindCard key={i} m={m} />)
+              (view.mind_changes || []).length ? view.mind_changes.map((m, i) => <MindCard key={i} m={m} />)
                 : <div className="empty">No verified mind changes found.</div>
             )}
             {tab === "abandoned_predictions" && (
-              view.abandoned_predictions.length ? view.abandoned_predictions.map((a, i) => <AbandonedCard key={i} a={a} />)
+              (view.abandoned_predictions || []).length ? view.abandoned_predictions.map((a, i) => <AbandonedCard key={i} a={a} />)
                 : <div className="empty">No abandoned predictions found.</div>
             )}
             {tab === "phantom_debates" && (
-              view.phantom_debates.length ? view.phantom_debates.map((d, i) => <DebateCard key={i} d={d} />)
+              (view.phantom_debates || []).length ? view.phantom_debates.map((d, i) => <DebateCard key={i} d={d} />)
                 : <div className="empty">No phantom debates found.</div>
             )}
             {tab === "summary" && <SummaryPanel view={view} />}

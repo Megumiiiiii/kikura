@@ -180,6 +180,31 @@ pub fn run_baseline(
     max_tokens: Option<u32>,
     limit_queries: usize,
 ) -> Result<RagReport> {
+    run_baseline_with_progress(
+        provider,
+        archive,
+        findings,
+        chunk_chars,
+        top_k,
+        max_tokens,
+        limit_queries,
+        |_, _, _| {},
+    )
+}
+
+pub fn run_baseline_with_progress<F>(
+    provider: &Provider,
+    archive: &Archive,
+    findings: &Findings,
+    chunk_chars: usize,
+    top_k: usize,
+    max_tokens: Option<u32>,
+    limit_queries: usize,
+    mut on_progress: F,
+) -> Result<RagReport>
+where
+    F: FnMut(usize, usize, &str),
+{
     let chunks = chunk_archive(archive, chunk_chars);
     let corpus_tokens = chunks.iter().map(|c| c.text.len() / 4).sum::<usize>() / chunks.len().max(1);
     let index = Bm25::new(chunks);
@@ -187,8 +212,14 @@ pub fn run_baseline(
     if limit_queries > 0 && queries.len() > limit_queries {
         queries.truncate(limit_queries);
     }
+    let total_queries = queries.len();
     let mut results = Vec::new();
-    for (kind, target_ep, target_quote, question) in queries {
+    for (idx, (kind, target_ep, target_quote, question)) in queries.into_iter().enumerate() {
+        on_progress(
+            idx,
+            total_queries,
+            &format!("RAG query [{}/{}]: {}", idx + 1, total_queries, question),
+        );
         let hits = index.search(&question, top_k);
         let mut ctx = String::new();
         let mut retrieved_same_episode = false;
@@ -242,6 +273,11 @@ pub fn run_baseline(
             answer: out.content,
             prompt_tokens: out.prompt_tokens,
         });
+        on_progress(
+            idx + 1,
+            total_queries,
+            &format!("Completed RAG query [{}/{}] (quote recall {:.0}%)", idx + 1, total_queries, recall * 100.0),
+        );
     }
     let n = results.len().max(1) as f32;
     let report = RagReport {

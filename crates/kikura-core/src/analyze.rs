@@ -200,6 +200,12 @@ fn fix_trailing_commas(s: &str) -> String {
     out
 }
 
+fn default_raw_path() -> std::path::PathBuf {
+    std::env::var_os("KIKURA_RAW_PATH")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::env::temp_dir().join("kikura_last_raw.txt"))
+}
+
 /// Run the single long-context Savant request on the whole archive.
 pub fn analyze(
     provider: &Provider,
@@ -213,7 +219,7 @@ pub fn analyze(
     let outcome = provider.chat(&messages, max_tokens)?;
     let elapsed_ms = started.elapsed().as_millis() as u64;
     // Keep the raw model text for debugging/repair if parsing fails later.
-    let raw_path = std::env::var("KIKURA_RAW_PATH").unwrap_or_else(|_| "/tmp/kikura_last_raw.txt".to_string());
+    let raw_path = default_raw_path();
     let _ = std::fs::write(&raw_path, &outcome.content);
     let findings = parse_findings(&outcome.content)
         .map_err(|e| anyhow!("{e} (completion_tokens={})", outcome.completion_tokens))?;
@@ -324,7 +330,7 @@ episode's transcript. Output JSON now.\n",
     let started = Instant::now();
     let outcome = provider.chat(&messages, max_tokens)?;
     let elapsed_ms = started.elapsed().as_millis() as u64;
-    let raw_path = std::env::var("KIKURA_RAW_PATH").unwrap_or_else(|_| "/tmp/kikura_last_raw.txt".to_string());
+    let raw_path = default_raw_path();
     let _ = std::fs::write(&raw_path, &outcome.content);
     let findings = parse_findings(&outcome.content)
         .map_err(|e| anyhow!("{e} (completion_tokens={})", outcome.completion_tokens))?;
@@ -374,7 +380,7 @@ pub fn analyze_overview(
     let started = Instant::now();
     let outcome = provider.chat(&messages, max_tokens)?;
     let elapsed_ms = started.elapsed().as_millis() as u64;
-    let raw_path = std::env::var("KIKURA_RAW_PATH").unwrap_or_else(|_| "/tmp/kikura_last_raw.txt".to_string());
+    let raw_path = default_raw_path();
     let _ = std::fs::write(&raw_path, &outcome.content);
     let findings = parse_findings(&outcome.content)
         .map_err(|e| anyhow!("{e} (completion_tokens={})", outcome.completion_tokens))?;

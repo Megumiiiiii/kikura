@@ -18,6 +18,7 @@
 }
 
 :root {
+  color-scheme: light;
   --bg: #ece2d6;
   --bg-fade: #ece2d6;
   --ink: #1b1916;
@@ -51,6 +52,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --bg: #090c12;
     --bg-fade: #090c12;
     --ink: #f4f0e8;
