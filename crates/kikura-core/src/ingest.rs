@@ -384,11 +384,40 @@ fn target_path(out_dir: &Path, id: &str) -> std::path::PathBuf {
 
 fn cached(out_dir: &Path, id: &str) -> bool {
     let p = target_path(out_dir, id);
-    p.exists() && std::fs::metadata(&p).map(|m| m.len()).unwrap_or(0) > 500
+    if p.exists() && std::fs::metadata(&p).map(|m| m.len()).unwrap_or(0) > 500 {
+        return true;
+    }
+    let prefix = format!("{id}.");
+    if let Ok(entries) = std::fs::read_dir(out_dir) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            let s = name.to_string_lossy();
+            if s.starts_with(&prefix) && s.ends_with(".vtt") {
+                if entry.metadata().map(|m| m.len()).unwrap_or(0) > 500 {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+fn has_node_runtime() -> bool {
+    static HAS_NODE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *HAS_NODE.get_or_init(|| {
+        ytdlp_command("node")
+            .arg("--version")
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+    })
 }
 
 fn yt_fetch_one(m: &YtMeta, out_dir: &Path, opts: &YoutubeOpts, proxy: Option<&str>) -> Result<bool, String> {
     let mut cmd = ytdlp_command(&opts.yt_dlp);
+    if has_node_runtime() {
+        cmd.args(["--js-runtimes", "node"]);
+    }
     cmd.args([
         "--skip-download",
         "--write-auto-subs",
@@ -603,71 +632,58 @@ where
         return Ok(fetched);
     }
 
-    // auto_proxy: test direct access on the first pending video.
-    on_progress(
-        Some(already),
-        Some(total_all),
-        &format!("Testing direct YouTube access on {}...", pending[0].id),
-    );
-    match yt_fetch_one(&pending[0], out_dir, opts, None) {
-        Ok(_) => {
-            on_progress(
-                Some(already + 1),
-                Some(total_all),
-                &format!("Direct access works — downloaded [{}/{}]: {}", already + 1, total_all, pending[0].title),
-            );
-            if opts.verbose {
-                eprintln!("[kikura] direct YouTube access works — no proxy needed");
-            }
-            let mut fetched = already + 1;
-            let mut done = already + 1;
-            for m in &pending[1..] {
-                match yt_fetch_one(m, out_dir, opts, None) {
-                    Ok(_) => {
-                        fetched += 1;
-                        done += 1;
-                        on_progress(
-                            Some(done),
-                            Some(total_all),
-                            &format!("Downloaded [{done}/{total_all}]: {}", m.title),
-                        );
-                    }
-                    Err(e) => {
-                        done += 1;
-                        on_progress(
-                            Some(done),
-                            Some(total_all),
-                            &format!("Skipped {} [{done}/{total_all}]: {}", m.id, first_line(&e)),
-                        );
-                    }
-                }
-            }
-            return Ok(fetched);
-        }
-        Err(e) if is_bot_block(&e) => {
-            on_progress(
-                Some(already),
-                Some(total_all),
-                "IP bot-blocked by YouTube — building public proxy pool...",
-            );
-            if opts.verbose {
-                eprintln!("[kikura] this IP is bot-blocked by YouTube — falling back to a public proxy pool (automatic; disable with --no-auto-proxy)");
-            }
-        }
-        Err(e) => {
-            on_progress(
-                Some(already),
-                Some(total_all),
-                &format!("Direct fetch failed ({}); building proxy pool...", first_line(&e)),
-            );
-            if opts.verbose {
-                eprintln!(
-                    "[kikura] direct fetch failed ({}); trying the proxy pool",
-                    first_line(&e)
+    // auto_proxy: try direct access first, and only fall back to the public
+    // proxy pool if YouTube actually returns a bot-block error.
+    let mut fetched = already;
+    let mut done = already;
+    let mut remaining_for_proxy: Option<Vec<YtMeta>> = None;
+
+    for (idx, m) in pending.iter().enumerate() {
+        on_progress(
+            Some(done),
+            Some(total_all),
+            &format!("Fetching subtitles [{}/{}]: {}", done + 1, total_all, m.title),
+        );
+        match yt_fetch_one(m, out_dir, opts, None) {
+            Ok(_) => {
+                fetched += 1;
+                done += 1;
+                on_progress(
+                    Some(done),
+                    Some(total_all),
+                    &format!("Downloaded [{done}/{total_all}]: {}", m.title),
                 );
+            }
+            Err(e) if is_bot_block(&e) => {
+                on_progress(
+                    Some(done),
+                    Some(total_all),
+                    "IP bot-blocked by YouTube — falling back to public proxy pool...",
+                );
+                if opts.verbose {
+                    eprintln!("[kikura] this IP is bot-blocked by YouTube — falling back to a public proxy pool (automatic; disable with --no-auto-proxy)");
+                }
+                remaining_for_proxy = Some(pending[idx..].to_vec());
+                break;
+            }
+            Err(e) => {
+                done += 1;
+                let msg = first_line(&e);
+                on_progress(
+                    Some(done),
+                    Some(total_all),
+                    &format!("Skipped {} [{done}/{total_all}]: {msg}", m.id),
+                );
+                if opts.verbose {
+                    eprintln!("[kikura] {} skipped: {}", m.id, msg);
+                }
             }
         }
     }
+
+    let Some(proxy_pending) = remaining_for_proxy else {
+        return Ok(fetched);
+    };
 
     use std::collections::{HashSet, VecDeque};
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -679,7 +695,7 @@ where
         build_proxy_pool(&d)
     };
     on_progress(
-        Some(already),
+        Some(done),
         Some(total_all),
         &format!("Proxy pool ready: {} reachable proxies", initial.len()),
     );
@@ -687,14 +703,15 @@ where
         eprintln!("[kikura] proxy pool: {} reachable proxies", initial.len());
     }
     let pool: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(initial));
-    let queue: Arc<Mutex<VecDeque<YtMeta>>> = Arc::new(Mutex::new(pending.into_iter().collect()));
-    let ok_count = Arc::new(AtomicUsize::new(already));
+    let queue: Arc<Mutex<VecDeque<YtMeta>>> = Arc::new(Mutex::new(proxy_pending.into_iter().collect()));
+    let ok_count = Arc::new(AtomicUsize::new(fetched));
     let fail_count = Arc::new(AtomicUsize::new(0));
     let done_count = Arc::new(AtomicUsize::new(0));
     let refresh_lock = Arc::new(Mutex::new(()));
     let total = queue.lock().unwrap().len();
     let workers = opts.workers.clamp(1, 16);
     let on_progress_ref = &on_progress;
+    let base_done = done;
 
     std::thread::scope(|s| {
         for _ in 0..workers {
@@ -722,7 +739,7 @@ where
                         let _guard = refresh_lock.lock().unwrap();
                         if pool.lock().unwrap().is_empty() {
                             on_progress_ref(
-                                Some(already + done_count.load(Ordering::SeqCst)),
+                                Some(base_done + done_count.load(Ordering::SeqCst)),
                                 Some(total_all),
                                 "Refreshing proxy pool...",
                             );
@@ -731,7 +748,7 @@ where
                             let n = fresh.len();
                             pool.lock().unwrap().extend(fresh);
                             on_progress_ref(
-                                Some(already + done_count.load(Ordering::SeqCst)),
+                                Some(base_done + done_count.load(Ordering::SeqCst)),
                                 Some(total_all),
                                 &format!("Refreshed proxy pool: {n} reachable proxies"),
                             );
@@ -760,7 +777,7 @@ where
                     fail_count.fetch_add(1, Ordering::SeqCst);
                 }
                 let d = done_count.fetch_add(1, Ordering::SeqCst) + 1;
-                let cur = already + d;
+                let cur = base_done + d;
                 if success {
                     on_progress_ref(
                         Some(cur),
