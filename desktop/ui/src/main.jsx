@@ -8,7 +8,7 @@ import "./styles.css";
 import "./workspace.css";
 
 const PRESETS = {
-  "opencode-go": { label: "OpenCode Go", base: "https://opencode.ai/go/v1", model: "subq-savant-1.4" },
+  "opencode-go": { label: "OpenCode Go", base: "https://opencode.ai/zen/go/v1", model: "subq-savant-1.4" },
   subq: { label: "SubQ Savant", base: "https://api.subq.ai/v1", model: "subq-savant-1.4" },
   opencode: { label: "OpenCode Zen", base: "https://opencode.ai/zen/v1", model: "qwen3-coder" },
   commandcode: { label: "CommandCode", base: "https://api.commandcode.ai/provider/v1", model: "deepseek-v4.1-flash" },

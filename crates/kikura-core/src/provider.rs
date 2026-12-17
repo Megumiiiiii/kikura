@@ -136,7 +136,7 @@ impl Provider {
                 "qwen3-coder".to_string(),
             ),
             "opencode-go" => (
-                env_first(&["OPENCODE_GO_BASE_URL"]).unwrap_or_else(|| "https://opencode.ai/go/v1".into()),
+                env_first(&["OPENCODE_GO_BASE_URL"]).unwrap_or_else(|| "https://opencode.ai/zen/go/v1".into()),
                 env_first(&["OPENCODE_GO_API_KEY", "OPENCODE_API_KEY"])
                     .ok_or_else(|| anyhow!("missing OPENCODE_GO_API_KEY"))?,
                 "subq-savant-1.4".to_string(),
@@ -206,9 +206,7 @@ impl Provider {
             .timeout_write(Duration::from_secs(120))
             .build();
         let mut req = agent.post(&url).set("Authorization", &format!("Bearer {}", self.api_key));
-        if self.name == "openrouter" {
-            req = req.set("HTTP-Referer", "https://github.com/Megumiiiiii/kikura").set("X-Title", "Kikura");
-        }
+        req = self.apply_provider_headers(req);
         let resp = match req.send_json(&body) {
             Ok(r) => r,
             Err(ureq::Error::Status(code, r)) => {
@@ -254,6 +252,21 @@ impl Provider {
         Ok(ChatOutcome { content, prompt_tokens: pt, completion_tokens: ct })
     }
 
+    fn apply_provider_headers(&self, mut req: ureq::Request) -> ureq::Request {
+        if self.name == "openrouter" {
+            req = req
+                .set("HTTP-Referer", "https://github.com/Megumiiiiii/kikura")
+                .set("X-Title", "Kikura");
+        }
+        if self.name == "opencode-go"
+            || self.name == "opencode"
+            || self.base_url.contains("opencode.ai")
+        {
+            req = req.set("x-opencode-session", opencode_session_id());
+        }
+        req
+    }
+
     /// SSE streaming variant (`stream: true`), keeps the connection alive while
     /// a multi-million-token request is thinking.
     fn chat_stream(&self, mut body: serde_json::Value) -> Result<ChatOutcome> {
@@ -267,9 +280,7 @@ impl Provider {
             .timeout_write(Duration::from_secs(120))
             .build();
         let mut req = agent.post(&url).set("Authorization", &format!("Bearer {}", self.api_key));
-        if self.name == "openrouter" {
-            req = req.set("HTTP-Referer", "https://github.com/Megumiiiiii/kikura").set("X-Title", "Kikura");
-        }
+        req = self.apply_provider_headers(req);
         let resp = match req.send_json(&body) {
             Ok(r) => r,
             Err(ureq::Error::Status(code, r)) => {
@@ -320,6 +331,17 @@ impl Provider {
         }
         Ok(ChatOutcome { content, prompt_tokens, completion_tokens })
     }
+}
+
+fn opencode_session_id() -> &'static str {
+    static SESSION_ID: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    SESSION_ID.get_or_init(|| {
+        let ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        format!("ses_kikura_{ts}_{}", std::process::id())
+    })
 }
 
 fn truncate(s: &str, n: usize) -> String {
